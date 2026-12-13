@@ -1,0 +1,157 @@
+name: Verify persistence, recovery and direction calibration
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/persistence-results.yml]
+  workflow_dispatch:
+    inputs:
+      holdout:
+        type: string
+        description: Source run for holdout
+        default: "49143502300"
+      sensitivity:
+        type: string
+        description: Source run for sensitivity
+        default: "49143061633"
+      transfer:
+        type: string
+        description: Source run for transfer
+        default: "49142901165"
+      repeat:
+        type: string
+        description: Source run for repeat
+        default: "49149688404"
+      lag:
+        type: string
+        description: Source run for lag
+        default: "49153365194"
+      sim:
+        type: string
+        description: Source run for sim
+        default: "49171953308"
+      slope:
+        type: string
+        description: Source run for slope
+        default: "49172005436"
+      power:
+        type: string
+        description: Source run for power
+        default: "49172756290"
+      walk:
+        type: string
+        description: Source run for reversible displacement
+        default: "49173233060"
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e ".[dev]"
+      - run: python -m pytest -q tests/test_replicate*.py tests/test_heading*.py tests/test_switch*.py tests/test_trajectory*.py tests/test_persistence*.py
+      - run: python -m ruff check scripts/persistence*.py scripts/summarize_persistence.py scripts/plot_persistence.py tests/test_persistence*.py
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.holdout || '49143502300' }}
+          github-token: ${{ github.token }}
+          path: inputs/holdout
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.sensitivity || '49143061633' }}
+          github-token: ${{ github.token }}
+          path: inputs/sensitivity
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.transfer || '49142901165' }}
+          github-token: ${{ github.token }}
+          path: inputs/transfer
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.repeat || '49149688404' }}
+          github-token: ${{ github.token }}
+          path: inputs/repeat
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.lag || '49153365194' }}
+          github-token: ${{ github.token }}
+          path: inputs/lag
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.sim || '49171953308' }}
+          github-token: ${{ github.token }}
+          path: inputs/sim
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.slope || '49172005436' }}
+          github-token: ${{ github.token }}
+          path: inputs/slope
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.power || '49172756290' }}
+          github-token: ${{ github.token }}
+          path: inputs/power
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.walk || '49173233060' }}
+          github-token: ${{ github.token }}
+          path: inputs/walk
+          merge-multiple: false
+      - name: Reproduce lag, scale, simulation and sensitivity tables
+        run: |
+          python -m scripts.persistence_profile inputs summary
+          python -m scripts.persistence_trend_summary inputs summary
+          python -m scripts.summarize_persistence inputs summary
+          python -m scripts.plot_persistence summary
+          git rev-parse HEAD > summary/summary_commit.txt
+          python -m pip freeze > summary/environment.txt
+          {
+            echo "## Directional agreement in disjoint windows"
+            echo
+            echo '```'
+            cat summary/orders.csv
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check committed results
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          import pandas as pd
+          stored = Path("docs/replay-timescale-20261213")
+          summary = Path("summary")
+          for pattern in ["*.csv", "*.json"]:
+              files = sorted(p.name for p in stored.glob(pattern))
+              assert files and files == sorted(p.name for p in summary.glob(pattern))
+              for name in files:
+                  if name.endswith(".csv"):
+                      pd.testing.assert_frame_equal(pd.read_csv(summary / name), pd.read_csv(stored / name),
+                                                    check_exact=False, rtol=1e-9, atol=1e-10, check_dtype=False)
+                  else:
+                      assert json.loads((summary / name).read_text()) == json.loads((stored / name).read_text())
+                  print(name, "verified")
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-persistence-results
+          path: summary
+          retention-days: 90

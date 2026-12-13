@@ -1,0 +1,123 @@
+name: Trajectory screening and disjoint-neuron validation
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/trajectory-screen.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - {task: cheese, animal: E14-tbr2Cre-Ai32-1}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-2}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-3}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-5}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-6}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-7}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-8}
+          - {task: cheese, animal: iuvE15-camkiiCre-cagDIOchr2-1}
+          - {task: linear, animal: Con_1}
+          - {task: linear, animal: Con_2}
+          - {task: linear, animal: Con_3}
+          - {task: linear, animal: Exp_1}
+          - {task: linear, animal: Exp_3}
+          - {task: linear, animal: Exp_4}
+          - {task: figure8, animal: e13-16f1}
+          - {task: figure8, animal: e13-26m1}
+          - {task: figure8, animal: e14-2m2}
+          - {task: figure8, animal: e14-2m3}
+          - {task: figure8, animal: e15-10m1}
+          - {task: figure8, animal: e15-13f1}
+          - {task: figure8, animal: e15-9f1}
+          - {task: figure8, animal: e16-1f1}
+          - {task: figure8, animal: e16-2m1}
+          - {task: figure8, animal: e16-3m1}
+          - {task: figure8, animal: e16-3m2}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q numpy scipy pandas h5py
+      - name: Test screening, matching and held-out scores
+        run: python -m unittest discover -s tests -p 'test_trajectory*.py'
+      - uses: actions/checkout@v6
+        if: matrix.task == 'linear'
+        with:
+          repository: mattrkleinman/KleinmanFoster_2025_eLife
+          ref: f06c9b06ed51210ba25ab5a81b4787f595fa2ce6
+          path: data-kf
+          persist-credentials: false
+          sparse-checkout: Experiment_1/${{ matrix.animal }}
+      - name: Score every eligible external ripple
+        run: python -m scripts.trajectory_screen ${{ matrix.task }} ${{ matrix.animal }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trend-${{ matrix.task }}-${{ matrix.animal }}
+          path: trajectory
+          retention-days: 60
+          if-no-files-found: error
+  openfield:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - {rat: 1, day: 1, part: 0, parts: 1}
+          - {rat: 1, day: 2, part: 0, parts: 2}
+          - {rat: 1, day: 2, part: 1, parts: 2}
+          - {rat: 2, day: 1, part: 0, parts: 1}
+          - {rat: 2, day: 2, part: 0, parts: 1}
+          - {rat: 3, day: 1, part: 0, parts: 2}
+          - {rat: 3, day: 1, part: 1, parts: 2}
+          - {rat: 3, day: 2, part: 0, parts: 1}
+          - {rat: 4, day: 1, part: 0, parts: 3}
+          - {rat: 4, day: 1, part: 1, parts: 3}
+          - {rat: 4, day: 1, part: 2, parts: 3}
+          - {rat: 4, day: 2, part: 0, parts: 2}
+          - {rat: 4, day: 2, part: 1, parts: 2}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e ".[dev]"
+      - uses: ./.github/actions/ensure-pfeiffer-foster-dataset
+        with:
+          dataset-root: data/DataSetFromPfeifferFoster
+          session: Rat1/Open1
+          cache-key: hipporeplayimm-dataset-${{ runner.os }}-rclone-v1
+          webdav-url: ${{ secrets.PFEIFFERFOSTER_WEBDAV_URL }}
+          webdav-key: ${{ secrets.PFEIFFERFOSTER_DATA_KEY }}
+          webdav-password: ${{ secrets.PFEIFFERFOSTER_DATA_PASSWORD }}
+      - name: Test independent selection and scoring
+        run: python -m pytest -q tests/test_trajectory*.py
+      - name: Screen all open-field ripples
+        run: python -m scripts.trajectory_screen pf Rat${{ matrix.rat }}/Open${{ matrix.day }} --part ${{ matrix.part }} --parts ${{ matrix.parts }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trend-pf-${{ matrix.rat }}-${{ matrix.day }}-${{ matrix.part }}
+          path: trajectory
+          retention-days: 60
+          if-no-files-found: error
+

@@ -17,15 +17,15 @@ MODELS = ("imm", "fixed", "iid", "hold_jump", "hold_diff", "drift", "fragmented"
 DRIFT_CM_S = 800.0
 
 
-def _gaussian(points: np.ndarray, sigma: float, shift: np.ndarray, period: float | None) -> csr_matrix:
-    """Normalized 3-sigma kernel, with optional minimum-image distances."""
+def _gaussian(points: np.ndarray, sigma: float, shift: np.ndarray, period: float | None, radius=3.) -> csr_matrix:
+    """Normalized finite-radius kernel, with optional minimum-image distances."""
     n = len(points)
     origin = points + shift
     if period is not None:
         origin = np.mod(origin, period)
     target = cKDTree(points, boxsize=period)
     source = cKDTree(origin, boxsize=period)
-    entries = target.sparse_distance_matrix(source, 3 * sigma, output_type="coo_matrix")
+    entries = target.sparse_distance_matrix(source, radius * sigma, output_type="coo_matrix")
     rows, cols, distances = entries.row, entries.col, entries.data
     missing = np.flatnonzero(np.bincount(cols, minlength=n) == 0)
     if missing.size:
@@ -106,7 +106,7 @@ class Kernels:
     equal weights on eight compass directions in 2D or both signs in 1D.
     """
 
-    def __init__(self, centers, dt=0.004, period=None):
+    def __init__(self, centers, dt=0.004, period=None, *, draft=False):
         points = np.asarray(centers, dtype=float)
         if points.ndim != 2 or points.shape[1] not in (1, 2) or not len(points) or not np.isfinite(points).all():
             raise ValueError("centers must be a nonempty finite (state, 1 or 2) array")
@@ -116,17 +116,18 @@ class Kernels:
             if points.shape[1] != 1 or not np.isfinite(period) or period <= 0:
                 raise ValueError("period requires a 1D track and a finite positive circumference")
             points = np.mod(points, period)
-        self.s = float(np.exp(-dt / 0.060))
+        self.s = 0.95 if draft else float(np.exp(-dt / 0.060))
         self.n = len(points)
-        sigma = 60.0 * np.sqrt(dt)
-        self.hold = _gaussian(points, 2.0, np.zeros(points.shape[1]), period)
-        self.diff = _gaussian(points, sigma, np.zeros(points.shape[1]), period)
+        radius = 4.0 if draft else 3.0
+        sigma = (85.0 if draft else 60.0) * np.sqrt(dt)
+        self.hold = _gaussian(points, 2.0, np.zeros(points.shape[1]), period, radius)
+        self.diff = _gaussian(points, sigma, np.zeros(points.shape[1]), period, radius)
         if points.shape[1] == 1:
             directions = np.array([[-1.0], [1.0]])
         else:
             angles = np.arange(8) * (np.pi / 4)
             directions = np.column_stack((np.cos(angles), np.sin(angles)))
-        self.drift = tuple(_gaussian(points, sigma, DRIFT_CM_S * dt * d, period) for d in directions)
+        self.drift = tuple(_gaussian(points, sigma, DRIFT_CM_S * dt * d, period, radius) for d in directions)
 
     def score(self, loglik, models=None):
         """Return one log partition function per batch item for each requested model."""

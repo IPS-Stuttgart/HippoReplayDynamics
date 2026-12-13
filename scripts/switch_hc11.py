@@ -148,7 +148,7 @@ def _events(trains, times, post, nrem, limit, seed):
         edges = start[i] + DT * np.arange(steps + 1)
         counts = np.column_stack([np.diff(np.searchsorted(train, edges)) for train in trains])
         events.append((i, counts))
-    print(f"hc11 selected {len(events)}/{len(ids)} eligible POST/NREM from {len(start)} native ripples")
+    print(f"hc11 selected {len(events)}/{len(ids)} eligible POST/NREM from {len(start)} candidate intervals")
     return events
 
 

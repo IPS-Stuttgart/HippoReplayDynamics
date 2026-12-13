@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 from scipy.special import logsumexp
 
-from scripts.switch_kernels import Kernels, MODELS
+from scripts.switch_kernels import DRIFT_CONTROLS, Kernels, MODELS
 
 
 def _dense_walk(centers, sigma, displacement=0.0, period=None):
@@ -54,6 +54,11 @@ def _reference(points, observation, period=None):
         "hold_jump": _enumerate([hold, hold, jump], observation, s),
         "hold_diff": _enumerate([hold, diff, hold], observation, s),
         "drift": np.mean([_enumerate([hold, kernel, jump], observation, s) for kernel in drift]),
+        "drift_redraw": _enumerate([hold, np.mean(drift, axis=0), jump], observation, s),
+        "drift_fixed": np.mean([_enumerate([hold, kernel, jump], observation, 1.0) for kernel in drift]),
+        "drift_iid": np.mean([_enumerate([hold, kernel, jump], observation, 1 / 3) for kernel in drift]),
+        "drift_alone": np.mean([_enumerate([kernel], observation, 1.0) for kernel in drift]),
+        "drift_nojump": np.mean([_enumerate([hold, kernel, hold], observation, s) for kernel in drift]),
         "static": _enumerate([np.eye(n)], observation, 1.0),
         "diffusion": _enumerate([diff], observation, 1.0),
         "fragmented": _enumerate([jump], observation, 1.0),
@@ -72,10 +77,26 @@ class TestSwitchKernels(unittest.TestCase):
             k = Kernels(points, period=period)
             scores = k.score(np.log(obs))
             self.assertEqual(set(scores), set(MODELS))
+            scores.update(k.score(np.log(obs), DRIFT_CONTROLS))
             for row, observation in enumerate(obs):
                 expected = _reference(points, observation, period)
                 for name, z in expected.items():
                     self.assertAlmostEqual(scores[name][row], np.log(z), places=12, msg=name)
+
+    def test_heading_persistence_requires_multiple_steps(self):
+        k = Kernels(np.arange(6)[:, None] * 6.0)
+        ll = np.full((1, 5, 6), -50.0)
+        ll[0, np.arange(5), np.arange(5)] = 0.0
+        names = ("drift",) + DRIFT_CONTROLS
+        single = k.score(ll[:, :2], names)
+        for name in ("drift_fixed", "drift_iid", "drift_redraw"):
+            np.testing.assert_allclose(single[name], single["drift"], atol=1e-12)
+        scores = k.score(ll, names)
+        self.assertGreater(scores["drift"][0], scores["drift_redraw"][0])
+        for name in DRIFT_CONTROLS:
+            solo = k.score(ll, (name,))
+            self.assertEqual(set(solo), {name})
+            np.testing.assert_allclose(solo[name], scores[name])
 
     def test_switch_prior_and_single_bin(self):
         k = Kernels(np.arange(6)[:, None] * 6.0)

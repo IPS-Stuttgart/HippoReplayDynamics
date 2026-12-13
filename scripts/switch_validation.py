@@ -45,7 +45,7 @@ def sample_later(run_ids, starts, limit, seed):
     return [int(rng.choice(chunk)) for chunk in np.array_split(later, limit)]
 
 
-def pf_session(root, name, limit):
+def pf_session(root, name, limit, *, followup=False):
     from hipporeplayimm.data import load_replay_session
     from hipporeplayimm.encoding import EncodingConfig, EmissionConfig, build_emissions, fit_place_field_encoding
 
@@ -53,6 +53,9 @@ def pf_session(root, name, limit):
     enc = fit_place_field_encoding(s, EncodingConfig(bin_size_cm=6.0, smoothing_sigma_bins=2.0, min_speed_cm_s=5.0, exclude_ripple_intervals=True))
     ids = s.ripple_indices_in_run()
     chosen = sample_later(ids, s.ripple_events[:, 0], limit, SEED + crc32(name.encode()))
+    if followup:
+        remaining = ids[~np.isin(ids, chosen)]
+        chosen = sample_later(remaining, s.ripple_events[:, 0], limit, SEED + crc32(name.encode()) + 100000)
     print(name, "RUN candidates", len(ids), "encoder", enc.rates_hz.shape, flush=True)
 
     def count(event, dt):

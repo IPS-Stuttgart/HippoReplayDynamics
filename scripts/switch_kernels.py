@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 from scipy.special import logsumexp
 
 MODELS = ("imm", "fixed", "iid", "hold_jump", "hold_diff", "drift", "fragmented", "diffusion", "static")
+DRIFT_CONTROLS = ("drift_redraw", "drift_fixed", "drift_iid", "drift_alone", "drift_nojump")
 DRIFT_CM_S = 800.0
 
 
@@ -104,6 +105,7 @@ class Kernels:
     The drift control replaces diffusion by a Gaussian around a displaced
     prediction. One latent heading is integrated over the entire event, with
     equal weights on eight compass directions in 2D or both signs in 1D.
+    Only drift_redraw instead integrates a fresh heading at each drift step.
     """
 
     def __init__(self, centers, dt=0.004, period=None, *, draft=False):
@@ -128,11 +130,12 @@ class Kernels:
             angles = np.arange(8) * (np.pi / 4)
             directions = np.column_stack((np.cos(angles), np.sin(angles)))
         self.drift = tuple(_gaussian(points, sigma, DRIFT_CM_S * dt * d, period, radius) for d in directions)
+        self.redraw = sum(self.drift[1:], self.drift[0]) / len(self.drift)
 
     def score(self, loglik, models=None):
         """Return one log partition function per batch item for each requested model."""
         names = MODELS if models is None else tuple(models)
-        if set(names) - set(MODELS):
+        if set(names) - set(MODELS + DRIFT_CONTROLS):
             raise ValueError("unknown switching model")
         ll = np.asarray(loglik, dtype=float)
         if ll.ndim != 3 or ll.shape[-1] != self.n or not ll.size or np.isnan(ll).any() or np.isposinf(ll).any():
@@ -157,12 +160,13 @@ class Kernels:
             result["iid"] = evaluate(base, transition=np.full((3, 3), 1.0 / 3))
         if "static" in names:
             result["static"] = logsumexp(ll.sum(axis=1), axis=1) - np.log(self.n)
-        if "fragmented" in names or "fixed" in names:
+        if "fragmented" in names or "fixed" in names or "drift_fixed" in names:
             result["fragmented"] = (logsumexp(ll, axis=2) - np.log(self.n)).sum(axis=1)
         if "diffusion" in names or "fixed" in names:
             result["diffusion"] = evaluate((self.diff,), np.ones(1), np.ones((1, 1)))
-        if "fixed" in names:
+        if "fixed" in names or "drift_fixed" in names:
             hold = evaluate((self.hold,), np.ones(1), np.ones((1, 1)))
+        if "fixed" in names:
             result["fixed"] = logsumexp([hold, result["diffusion"], result["fragmented"]], axis=0) - np.log(3)
         # Duplicate the hold kernel in place of the removed mode. Lumping the
         # two identical modes preserves the retained mode's frequency and dwell.
@@ -170,7 +174,21 @@ class Kernels:
         for name, retained in (("hold_jump", None), ("hold_diff", self.diff)):
             if name in names:
                 result[name] = evaluate((self.hold, retained), np.array([2 / 3, 1 / 3]), reduced)
+        def integrate_heading(evidence):
+            values = [evidence(drift) for drift in self.drift]
+            return logsumexp(values, axis=0) - np.log(len(values))
+
         if "drift" in names:
-            values = [evaluate((self.hold, drift, None)) for drift in self.drift]
-            result["drift"] = logsumexp(values, axis=0) - np.log(len(values))
+            result["drift"] = integrate_heading(lambda d: evaluate((self.hold, d, None)))
+        if "drift_redraw" in names:
+            result["drift_redraw"] = evaluate((self.hold, self.redraw, None))
+        if "drift_iid" in names:
+            iid = np.full((3, 3), 1.0 / 3)
+            result["drift_iid"] = integrate_heading(lambda d: evaluate((self.hold, d, None), transition=iid))
+        if "drift_nojump" in names:
+            result["drift_nojump"] = integrate_heading(lambda d: evaluate((self.hold, d), np.array([2 / 3, 1 / 3]), reduced))
+        if "drift_alone" in names or "drift_fixed" in names:
+            result["drift_alone"] = integrate_heading(lambda d: evaluate((d,), np.ones(1), np.ones((1, 1))))
+        if "drift_fixed" in names:
+            result["drift_fixed"] = logsumexp([hold, result["drift_alone"], result["fragmented"]], axis=0) - np.log(3)
         return {name: result[name] for name in names}

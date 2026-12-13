@@ -1,0 +1,4 @@
+task,animals,sessions,scored,eligible,events,median_ms,at_least_80ms,median_total,zero_population,empty_splits,held_out,moved_fraction
+cheese,8,42,42,9221,5638,28,213,13,399,4642,26184.4,0.426290568009
+figure8,11,65,65,8442,6380,32,360,36,41,1560,81009.2,0.395486457251
+linear,6,135,132,12134,11087,244,11087,31,1159,9686,141221.6,0.841959033636

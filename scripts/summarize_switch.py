@@ -138,12 +138,19 @@ def summarize(root, out):
     parts = [effects(data, [("imm", name) for name in MODELS if name != "imm"] + [("drift","diffusion")]),
              effects(aligned, [("imm","momentum"), ("drift","momentum"), ("momentum","diffusion")]),
              effects(direction, [("drift", name) for name in CONTRASTS if name != "drift"])]
-    animals = sum((part[0] for part in parts), [])
-    overview = sum((part[1] for part in parts), [])
+    animals = [row for part in parts for row in part[0]]
+    overview = [row for part in parts for row in part[1]]
+    temp_totals = []
+    for block, models in [(data, MODELS), (momentum, ("momentum",)), (direction, CONTRASTS)]:
+        matched = [k for k in KEY if k != "temperature"]
+        a = block.loc[block.temperature == 1].merge(block.loc[block.temperature == .3], on=matched, validate="one_to_one", suffixes=("", "_sharp"))
+        require(len(a)*2 == len(block) and (a.spikes == a.spikes_sharp).all(), "temperature cohorts differ")
+        _, contrasts = effects(a, [(name, name + "_sharp") for name in models])
+        temp_totals += contrasts
     detail, group = order_metrics(order)
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in [("heldout", overview), ("heldout_by_animal", animals), ("order", group), ("order_by_animal", detail),
-                       ("matched_windows", bridge_metrics(bridge))]:
+                       ("matched_windows", bridge_metrics(bridge)), ("inference_temperature", temp_totals)]:
         pd.DataFrame(rows).to_csv(out / (name + ".csv"), index=False, float_format="%.10g")
     meta = dict(input_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*.csv")) if p.parent != out},
                 disjoint_event_counts=ids.groupby("cohort").size().to_dict(),

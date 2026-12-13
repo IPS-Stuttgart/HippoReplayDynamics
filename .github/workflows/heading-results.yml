@@ -1,0 +1,137 @@
+name: Verify directional replay results
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/heading-results.yml]
+  workflow_dispatch:
+    inputs:
+      transfer:
+        type: string
+        description: transfer analysis run
+        default: "49142901165"
+      sensitivity:
+        type: string
+        description: sensitivity analysis run
+        default: "49143061633"
+      controls:
+        type: string
+        description: controls analysis run
+        default: "49143204589"
+      holdout:
+        type: string
+        description: holdout analysis run
+        default: "49143502300"
+      forecast:
+        type: string
+        description: forecast analysis run
+        default: "49143873278"
+      pf:
+        type: string
+        description: pf analysis run
+        default: "49139087626"
+      external:
+        type: string
+        description: external analysis run
+        default: "49139547106"
+      direction:
+        type: string
+        description: direction analysis run
+        default: "49139686447"
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e ".[dev]"
+      - run: python -m pytest -q tests/test_heading*.py tests/test_switch*.py
+      - run: python -m ruff check scripts/heading*.py scripts/switch*.py scripts/summarize_heading.py scripts/plot_heading.py tests/test_heading*.py
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.transfer || '49142901165' }}
+          github-token: ${{ github.token }}
+          path: inputs/transfer
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.sensitivity || '49143061633' }}
+          github-token: ${{ github.token }}
+          path: inputs/sensitivity
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.controls || '49143204589' }}
+          github-token: ${{ github.token }}
+          path: inputs/controls
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.holdout || '49143502300' }}
+          github-token: ${{ github.token }}
+          path: inputs/holdout
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.forecast || '49143873278' }}
+          github-token: ${{ github.token }}
+          path: inputs/forecast
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.pf || '49139087626' }}
+          github-token: ${{ github.token }}
+          path: inputs/previous
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.external || '49139547106' }}
+          github-token: ${{ github.token }}
+          path: inputs/previous
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.direction || '49139686447' }}
+          github-token: ${{ github.token }}
+          path: inputs/previous
+          merge-multiple: true
+      - name: Verify cohort membership, paired scores and input hashes
+        run: |
+          python -m scripts.summarize_heading inputs summary
+          python -m scripts.plot_heading summary
+          git rev-parse HEAD > summary/summary_commit.txt
+          python -m pip freeze > summary/environment.txt
+          {
+            echo "## Directional prediction"
+            echo "Equal animal means of paired held-out scores"
+            echo
+            echo '```'
+            grep -E '^panel|^remaining,|^complement,|^forecast_complement,|^hc11,' summary/contrasts.csv
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare against results committed on this branch
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          import pandas as pd
+          stored = Path('docs/replay-direction-20261213')
+          for p in sorted(Path('summary').glob('*.csv')):
+              pd.testing.assert_frame_equal(pd.read_csv(p), pd.read_csv(stored/p.name),
+                                            check_exact=False, atol=1e-9, rtol=1e-9)
+              print(p.name, 'verified')
+          assert json.loads((stored/'checks.json').read_text()) == json.loads(Path('summary/checks.json').read_text())
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-direction-summary
+          path: summary
+          retention-days: 90

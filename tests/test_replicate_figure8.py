@@ -1,5 +1,6 @@
 """Synthetic NWB structures for the figure-eight replication."""
 import unittest
+from typing import ClassVar
 
 import numpy as np
 
@@ -7,11 +8,11 @@ from scripts.replicate_figure8 import _first_maze, _read, _track, _trains
 
 
 class _Behavior(dict):
-    attrs = {"description": "Recordings: alternation, linearMaze"}
+    attrs: ClassVar[dict] = {"description": "Recordings: alternation, linearMaze"}
 
 
 class _Coordinates(np.ndarray):
-    attrs = {"unit": b"cm", "conversion": 0.5, "offset": 1.}
+    attrs: ClassVar[dict] = {"unit": b"cm", "conversion": 0.5, "offset": 1.}
 
 
 def _fixture():

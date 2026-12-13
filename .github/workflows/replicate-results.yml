@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -q -e ".[dev]"
       - run: python -m pytest -q tests/test_replicate*.py tests/test_heading*.py tests/test_switch*.py
-      - run: python -m ruff check scripts/replicate*.py scripts/summarize_replication.py tests/test_replicate*.py
+      - run: python -m ruff check scripts/plot_replication.py scripts/replicate*.py scripts/summarize_replication.py tests/test_replicate*.py
       - uses: actions/download-artifact@v7
         with:
           run-id: ${{ inputs.scores || '49149688404' }}
@@ -45,6 +45,7 @@ jobs:
       - name: Pair recordings and compute animal-level results
         run: |
           python -m scripts.summarize_replication inputs summary
+          python -m scripts.plot_replication summary
           git rev-parse HEAD > summary/summary_commit.txt
           python -m pip freeze > summary/environment.txt
           {

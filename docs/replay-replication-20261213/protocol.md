@@ -1,0 +1,21 @@
+# External directional replay check
+
+13 December 2026. Analysis choices recorded before external predictive scores were computed. We have inspected metadata and a few examples of the file structure, unit counts and event durations. This is a transfer experiment using settings informed by earlier data, without a prospective registered analysis.
+
+## Question and decision
+
+In each new animal, does retaining a heading for a finite time improve conditional prediction of held-out cells over independently redrawing that heading? Use the same model family and untempered cell-identity prediction as in the [Pfeiffer/Foster study](../replay-direction-20261213/README.md). The primary effect is the model with exponential memory of **96 ms at 8 m/s minus redrawing at each step at the same speed**. Both have identical one-step priors. Report every animal and the equal-animal mean per cohort. The closest external task is the open cheeseboard. Check the figure-eight and linear tracks separately. No new animal is part of the original open-field or sleep-burst comparisons.
+
+Also report the one-heading-per-event contrast, its sign-blind mixing control, whether 96 ms improves over one heading, shorter and longer memory (24 and 192 ms), the original IMM and faster diffusion, a synchronous equal-population-count bin shuffle, the 96 ms early-to-late transfer rule and a common 4 m/s sensitivity. Use one paired temporal shuffle per event for the aggregate diagnostic. Neither shuffle scores nor any model winners determine inclusion. Show all native event durations and a fixed long-event subset (at least 80 ms of complete bins). Check saline separately on the linear track. These analyses cannot rescue an unsuccessful primary test. Check direction of effects with animal-level exact sign counts. The cohort comparisons are separate and the secondary contrasts are descriptive.
+
+## Data
+
+- [Huszár et al. 2026](https://doi.org/10.48324/dandi.001880/0.261007.1849), 42 recording days from 8 mice. Use pyramidal CA1 cells, maze visits with native ripple intervals completely inside an on-maze visit, camera coordinates and a 45 cm radius. Do not use held positions while the mouse is in the box.
+- [Huszár et al. 2022](https://doi.org/10.48324/dandi.000552/0.230630.2304), the 65 sessions containing units and tracking identified in the [neurospatial catalog](https://edeno.github.io/neurospatial/datasets/huszar_2022/). Use the first tracked alternation period, native ripples contained in awake intervals and 2D camera positions. These CA1 recordings lack cell-type labels. Restrict spatial support to visited bins in the tracked maze. This approximation does not explicitly model walls.
+- [Kleinman and Foster 2025](https://github.com/mattrkleinman/KleinmanFoster_2025_eLife/tree/f06c9b06ed51210ba25ab5a81b4787f595fa2ce6), 135 Experiment 1 sessions with spikes from six rats. Use the released ripple boundaries, linearized position, and sorted cluster/tetrode pairs. Use both saline and CNO in the main table and identify medication in the session table. A 1D heading only has two signs.
+
+## Common analysis
+
+Use 6 cm spatial bins and a Gaussian smoother with SD 12 cm. Fit rate maps at speed ≥5 cm/s, excluding tracking intervals overlapping the ripple windows. Require 20 valid seconds of running and at least five qualifying neurons with at least 20 running spikes each. The spatial prior is uniform on the supported grid. Use up to 200 native ripples per recording with 16 ms to 1 s duration, one seeded draw per time stratum if needed. Drop trailing partial 4 ms bins. Include events with zero test spikes. No selection on spatial quality, held-out responses, ripple order or outcomes.
+
+Use the five existing 70/30 random unit splits. Normalize the identity likelihood separately in each population and each bin, sum over trajectories jointly within the event, and subtract training log evidence from joint log evidence. Divide the animal's total paired gain by total held-out spikes and log(2) after averaging within each event. For the forecast score exchange populations across the two halves and average both directions using late spike counts. Animal, event, and split counts are distinct. A model advantage does not identify a physiological time constant.

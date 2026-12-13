@@ -40,14 +40,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -q -e ".[dev]"
-      - name: Apply import ordering, pairwise and dictionary syntax suggestions for review
-        run: |
-          python -m ruff check --select I001,C408,RUF007 --fix --unsafe-fixes scripts/switch*.py scripts/summarize_switch.py tests/test_switch*.py
-          git diff -- scripts tests > lint.diff
-      - uses: actions/upload-artifact@v4
-        with:
-          name: syntax-review
-          path: lint.diff
       - run: python -m pytest -q tests/test_switch*.py
       - run: python -m ruff check scripts/switch*.py scripts/summarize_switch.py tests/test_switch*.py
       - uses: actions/download-artifact@v7
@@ -93,6 +85,20 @@ jobs:
             cat summary/heldout.csv
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the frozen summaries against the original workflow exports
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          import pandas as pd
+          expected = Path('docs/replay-switch-20261213')
+          for p in sorted(expected.glob('*.csv')):
+              pd.testing.assert_frame_equal(pd.read_csv(p), pd.read_csv(Path('summary') / p.name),
+                                            check_exact=False, atol=1e-9, rtol=1e-9)
+              print(p.name, 'verified')
+          assert json.loads((expected/'checks.json').read_text())['input_sha256'] == json.loads(Path('summary/checks.json').read_text())['input_sha256']
+          PYTHON
       - uses: actions/upload-artifact@v4
         with:
           name: verified-switching-summary

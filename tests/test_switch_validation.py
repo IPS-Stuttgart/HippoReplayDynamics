@@ -1,10 +1,11 @@
 """Probability normalization, event sampling and prior-posterior checks."""
 import itertools
+
 import numpy as np
 from scipy.special import logsumexp
 
 from scripts.switch_kernels import Kernels
-from scripts.switch_validation import observation, predictive, order_control, sample_later, splits
+from scripts.switch_validation import observation, order_control, predictive, sample_later, splits
 
 
 def test_normalization_at_both_training_temperatures():

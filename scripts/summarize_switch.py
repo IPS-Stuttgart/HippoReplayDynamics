@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from scripts.switch_kernels import MODELS
 from scripts.switch_direction import CONTRASTS
+from scripts.switch_kernels import MODELS
 
 EVENT = ["cohort", "animal", "session", "event"]
 KEY = EVENT + ["split", "observation", "temperature"]
@@ -47,7 +47,7 @@ def effects(frame, pairs):
         for left, right in pairs:
             require(block[[left, right]].notna().all().all(), f"missing {left} or {right}")
             table = block.assign(delta=block[left] - block[right]).groupby(EVENT, as_index=False)[["delta", "spikes"]].mean()
-            common = dict(cohort=cohort, observation=observation, temperature=temperature, model=left, comparator=right)
+            common = {"cohort": cohort, "observation": observation, "temperature": temperature, "model": left, "comparator": right}
             unit = []
             for animal, rows in table.groupby("animal"):
                 require(rows.spikes.sum() > 0, "animal has no held-out spikes")
@@ -69,9 +69,9 @@ def order_metrics(frame):
     for cohort, sub in frame.groupby("cohort"):
         group = []
         for animal, block in sub.groupby("animal"):
-            stats = dict(cohort=cohort, animal=animal, events=len(block), prior=block.prior_switch.mean(),
-                         posterior=block.posterior_switch.mean(), evidence_increased=int((block.log_bf_imm_fixed > 1e-9).sum()),
-                         mean_log_bf=block.log_bf_imm_fixed.mean(), median_log_bf=block.log_bf_imm_fixed.median())
+            stats = {"cohort": cohort, "animal": animal, "events": len(block), "prior": block.prior_switch.mean(),
+                         "posterior": block.posterior_switch.mean(), "evidence_increased": int((block.log_bf_imm_fixed > 1e-9).sum()),
+                         "mean_log_bf": block.log_bf_imm_fixed.mean(), "median_log_bf": block.log_bf_imm_fixed.median()}
             for key in ("fragmented", "iid"):
                 null = block[[f"{key}_shuffle_{i:02d}" for i in range(19)]].mean().to_numpy()
                 real = block[key + "_real"].mean()
@@ -81,9 +81,9 @@ def order_metrics(frame):
             group.append(stats)
         details.extend(group)
         temp = pd.DataFrame(group)
-        totals = dict(cohort=cohort, events=len(sub), prior=temp.prior.mean(), posterior=temp.posterior.mean(),
-                      evidence_increased=temp.evidence_increased.sum(), mean_log_bf=temp.mean_log_bf.mean(),
-                      median_log_bf=sub.log_bf_imm_fixed.median())
+        totals = {"cohort": cohort, "events": len(sub), "prior": temp.prior.mean(), "posterior": temp.posterior.mean(),
+                      "evidence_increased": temp.evidence_increased.sum(), "mean_log_bf": temp.mean_log_bf.mean(),
+                      "median_log_bf": sub.log_bf_imm_fixed.median()}
         for key in ("fragmented", "iid"):
             totals[key + "_excess"] = temp[key + "_excess"].mean()
             totals[key + "_above_null"] = temp[key + "_above_null"].sum()
@@ -107,11 +107,11 @@ def bridge_metrics(frame):
                 require(np.isfinite(block[models]).all().all(), "invalid bridge scores")
                 winners = block[models].idxmax(axis=1)
                 gap = block[method] - block.imm
-                totals.append(dict(cohort=population, config=config, gain=gain, temperature=temp, estimator=method,
-                                   events=len(block), imm_wins=(winners == "imm").sum(), momentum_wins=(winners == method).sum(),
-                                   diffusion_wins=(winners == "diffusion").sum(), static_wins=(winners == "static").sum(),
-                                   fragmented_wins=(winners == "fragmented").sum(), momentum_over_imm=(gap > 0).sum(),
-                                   median_momentum_minus_imm=gap.median(), mean_momentum_minus_imm=gap.mean()))
+                totals.append({"cohort": population, "config": config, "gain": gain, "temperature": temp, "estimator": method,
+                                   "events": len(block), "imm_wins": (winners == "imm").sum(), "momentum_wins": (winners == method).sum(),
+                                   "diffusion_wins": (winners == "diffusion").sum(), "static_wins": (winners == "static").sum(),
+                                   "fragmented_wins": (winners == "fragmented").sum(), "momentum_over_imm": (gap > 0).sum(),
+                                   "median_momentum_minus_imm": gap.median(), "mean_momentum_minus_imm": gap.mean()})
     return totals
 
 
@@ -147,15 +147,24 @@ def summarize(root, out):
         require(len(a)*2 == len(block) and (a.spikes == a.spikes_sharp).all(), "temperature cohorts differ")
         _, contrasts = effects(a, [(name, name + "_sharp") for name in models])
         temp_totals += contrasts
+    # Post hoc influence diagnostic, computed after the heading test.
+    heading = direction.assign(delta=direction.drift - direction.drift_redraw)
+    sessions = []
+    for (session, t), sub in heading.groupby(["session", "temperature"]):
+        paired = sub.groupby("event")[["delta", "spikes"]].mean().sort_values("delta")
+        kept = paired.iloc[:-2]
+        sessions.append({"session": session, "temperature": t, "events": len(paired),
+                         "bits_spike": paired.delta.sum() / (np.log(2)*paired.spikes.sum()),
+                         "omit_two_largest_gains": kept.delta.sum() / (np.log(2)*kept.spikes.sum())})
     detail, group = order_metrics(order)
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in [("heldout", overview), ("heldout_by_animal", animals), ("order", group), ("order_by_animal", detail),
-                       ("matched_windows", bridge_metrics(bridge)), ("inference_temperature", temp_totals)]:
+                       ("matched_windows", bridge_metrics(bridge)), ("inference_temperature", temp_totals), ("heading_by_session", sessions)]:
         pd.DataFrame(rows).to_csv(out / (name + ".csv"), index=False, float_format="%.10g")
-    meta = dict(input_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*.csv")) if p.parent != out},
-                disjoint_event_counts=ids.groupby("cohort").size().to_dict(),
-                original_scores=len(data), paired_momentum_scores=len(momentum), followup_scores=len(direction),
-                max_imm_repeat_error=float(np.abs(aligned.imm - aligned.imm_verify).max()))
+    meta = {"input_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*.csv")) if p.parent != out},
+                "disjoint_event_counts": ids.groupby("cohort").size().to_dict(),
+                "original_scores": len(data), "paired_momentum_scores": len(momentum), "followup_scores": len(direction),
+                "max_imm_repeat_error": float(np.abs(aligned.imm - aligned.imm_verify).max())}
     (out / "checks.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
     print(pd.DataFrame(overview).query("observation=='identity' and temperature==1").round(5).to_string(index=False))
     print(pd.DataFrame(group).round(5).to_string(index=False))

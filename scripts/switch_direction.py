@@ -1,8 +1,8 @@
 """Exploratory disjoint test of a persistent drift direction after the first PF screen."""
 import argparse
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,9 +30,9 @@ def main():
             held = observation(c[:, b], rates[b])["identity"]
             for temp in (1., .30):
                 ll.extend((tr/temp, tr/temp + held))
-                meta.append(dict(cohort="direction", animal=args.session.split("/")[0], session=args.session,
-                                 event=eid, split=split, observation="identity", temperature=temp,
-                                 bins=len(c), total=c.sum(), spikes=c[:, b].sum()))
+                meta.append({"cohort": "direction", "animal": args.session.split("/")[0], "session": args.session,
+                                 "event": eid, "split": split, "observation": "identity", "temperature": temp,
+                                 "bins": len(c), "total": c.sum(), "spikes": c[:, b].sum()})
         scores = batch_score(kernel, np.stack(ll), CONTRASTS)
         for name, z in scores.items():
             if not np.isfinite(z).all():

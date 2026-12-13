@@ -11,8 +11,8 @@ def test_weighting_and_zero_count_retention():
         for event in range(count):
             for split in range(5):
                 n = split*2
-                rows.append(dict(cohort="test", observation="identity", temperature=1, session=animal+"1",
-                                 animal=animal, event=event, spikes=n, split=split, first=-2*n+gain*n*np.log(2), second=-2*n))
+                rows.append({"cohort": "test", "observation": "identity", "temperature": 1, "session": animal+"1",
+                                 "animal": animal, "event": event, "spikes": n, "split": split, "first": -2*n+gain*n*np.log(2), "second": -2*n})
     df = pd.DataFrame(rows)
     units, totals = effects(df, [("first", "second")])
     assert [r["events"] for r in units] == [10, 2]

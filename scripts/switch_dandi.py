@@ -167,13 +167,13 @@ def main():
     log = args.out / f"hc11_dandi_{args.session or args.animal or 'all'}.json"
     for session in sessions:
         print("DANDI", session, "POST NREM MUA", flush=True)
-        results[session] = dict(blob=ASSETS[session][0], bytes=ASSETS[session][1], success=False)
+        results[session] = {"blob": ASSETS[session][0], "bytes": ASSETS[session][1], "success": False}
         try:
             run_session(session, args.out, args.limit, results[session])
         except (OSError, KeyError, IndexError, TypeError, ValueError, RuntimeError, ArithmeticError) as exc:
             results[session]["error"] = f"{type(exc).__name__} {exc}"
             print(session, "unavailable", results[session]["error"], flush=True)
-        report = dict(dataset="DANDI:000044", version=VERSION, event_type="POST NREM MUA", labels="processing/behavior/sleep_states", sessions=results)
+        report = {"dataset": "DANDI:000044", "version": VERSION, "event_type": "POST NREM MUA", "labels": "processing/behavior/sleep_states", "sessions": results}
         log.write_text(json.dumps(report, indent=2) + "\n")
     if not sessions or not all(row["success"] for row in results.values()):
         raise SystemExit("Incomplete hc11 DANDI coverage, see per-session manifest")

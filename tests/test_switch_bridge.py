@@ -1,6 +1,8 @@
 """Compare the historical diagnostic to independent path enumeration."""
 import itertools
+
 import numpy as np
+
 from scripts.switch_bridge import historical
 
 

@@ -40,7 +40,7 @@ def fetch(root: Path, name: str) -> dict:
                 if len(data) > 192 * 1024 * 1024 or not data.startswith((b"MATLAB ", b"\x89HDF\r\n\x1a\n")):
                     raise ValueError(f"Invalid or oversized file {filename}")
             (Path(temporary) / filename).write_bytes(data)
-            metadata[filename] = dict(url=url, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            metadata[filename] = {"url": url, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
         Path(temporary).rename(destination)
     return metadata
 
@@ -54,11 +54,11 @@ def main():
     status = {}
     for name in NAMES:
         try:
-            status[name] = dict(files=fetch(args.root, name))
+            status[name] = {"files": fetch(args.root, name)}
             print(name, "native catalog acquired")
         except (OSError, ValueError) as exc:
             print(name, type(exc).__name__, str(exc))
-            status[name] = dict(unavailable=str(exc))
+            status[name] = {"unavailable": str(exc)}
     (args.out / "hc11_download.json").write_text(json.dumps(status, indent=2) + "\n")
     if not any("files" in item for item in status.values()):
         raise SystemExit("No native MAT session available from the public Webshare")

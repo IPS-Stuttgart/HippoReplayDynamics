@@ -47,7 +47,7 @@ def sample_later(run_ids, starts, limit, seed):
 
 def pf_session(root, name, limit, *, followup=False):
     from hipporeplayimm.data import load_replay_session
-    from hipporeplayimm.encoding import EncodingConfig, EmissionConfig, build_emissions, fit_place_field_encoding
+    from hipporeplayimm.encoding import EmissionConfig, EncodingConfig, build_emissions, fit_place_field_encoding
 
     s = load_replay_session(root / name)
     enc = fit_place_field_encoding(s, EncodingConfig(bin_size_cm=6.0, smoothing_sigma_bins=2.0, min_speed_cm_s=5.0, exclude_ripple_intervals=True))
@@ -91,8 +91,8 @@ def predictive(k, rates, counts):
             for temp in (0.3, 1.0):
                 inference = train[kind] / temp
                 observations.extend((inference, inference + test[kind]))
-                metadata.append(dict(split=split, observation=kind, temperature=temp,
-                                     spikes=int(counts[:, b].sum()), train_cells=len(a), test_cells=len(b)))
+                metadata.append({"split": split, "observation": kind, "temperature": temp,
+                                     "spikes": int(counts[:, b].sum()), "train_cells": len(a), "test_cells": len(b)})
     scores = batch_score(k, np.stack(observations))
     for model, z in scores.items():
         if not np.isfinite(z).all():
@@ -115,8 +115,8 @@ def order_control(k, rates, counts, seed, n_shuffles=N_SHUFFLES):
     log_post_none = log_prior_none + z - scores["imm"][0]
     if log_post_none > 1e-7:
         raise ArithmeticError("invalid posterior probability")
-    result = dict(prior_switch=-np.expm1(log_prior_none), posterior_switch=-np.expm1(min(log_post_none, 0.)),
-                  log_bf_imm_fixed=scores["imm"][0] - z)
+    result = {"prior_switch": -np.expm1(log_prior_none), "posterior_switch": -np.expm1(min(log_post_none, 0.)),
+                  "log_bf_imm_fixed": scores["imm"][0] - z}
     for other in ("fragmented", "iid"):
         d = scores["imm"] - scores[other]
         result[other + "_real"] = d[0]
@@ -134,7 +134,7 @@ def analyze(name, centers, rates, events, cohort, out, period=None):
     for i, (eid, counts) in enumerate(events):
         if counts.shape[0] < 2:
             raise ValueError(f"{name} event {eid} has fewer than two complete bins")
-        info = dict(cohort=cohort, animal=name.split("/")[0], session=name, event=int(eid), bins=len(counts), total=int(counts.sum()))
+        info = {"cohort": cohort, "animal": name.split("/")[0], "session": name, "event": int(eid), "bins": len(counts), "total": int(counts.sum())}
         scores += [{**info, **r} for r in predictive(kernel, rates, counts)]
         order.append({**info, **order_control(kernel, rates, counts, SEED + crc32(name.encode()) + int(eid))})
         if i == 0 or (i+1) % 10 == 0:
@@ -181,7 +181,7 @@ def main():
                 status[name] = str(e)
                 continue
             analyze(name, centers, rates, events, "hc11", a.out, period)
-            status[name] = dict(events=len(events), cells=len(rates), track_period_cm=period)
+            status[name] = {"events": len(events), "cells": len(rates), "track_period_cm": period}
         (a.out / "hc11_status.json").write_text(json.dumps(status, indent=2))
         if not any(isinstance(v, dict) for v in status.values()):
             raise RuntimeError("no analyzed hc-11 sessions")

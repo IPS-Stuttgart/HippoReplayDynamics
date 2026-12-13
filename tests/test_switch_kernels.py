@@ -1,12 +1,12 @@
 """Independent finite path enumeration and edge checks for switching evidence."""
 
-from itertools import product
 import unittest
+from itertools import pairwise, product
 
 import numpy as np
 from scipy.special import logsumexp
 
-from scripts.switch_kernels import DRIFT_CONTROLS, Kernels, MODELS
+from scripts.switch_kernels import DRIFT_CONTROLS, MODELS, Kernels
 
 
 def _dense_walk(centers, sigma, displacement=0.0, period=None):
@@ -25,7 +25,7 @@ def _enumerate(steps, observation, s):
     z = 0.0
     for modes in product(range(nm), repeat=nt):
         p = 1.0 / (nm * n)
-        for a, b in zip(modes[:-1], modes[1:], strict=True):
+        for a, b in pairwise(modes):
             p *= s if a == b else (1 - s) / (nm - 1)
         for path in product(range(n), repeat=nt):
             prob = p * observation[0, path[0]]

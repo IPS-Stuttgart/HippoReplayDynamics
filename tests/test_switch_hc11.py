@@ -31,16 +31,16 @@ def test_native_session_map_and_circular_geometry():
         directory.mkdir(parents=True)
         t = np.arange(1000) / 20
         x = (np.arange(1000) % 101) / 100
-        position = dict(
-            timestamps=t,
-            position={"lin": x},
-            Epochs={"MazeEpoch": [0, 50], "POSTEpoch": [50, 60]},
-            behaviorinfo={"MazeType": "Circular"},
-        )
+        position = {
+            "timestamps": t,
+            "position": {"lin": x},
+            "Epochs": {"MazeEpoch": [0, 50], "POSTEpoch": [50, 60]},
+            "behaviorinfo": {"MazeType": "Circular"},
+        }
         trains = np.empty(6, dtype=object)
         for i in range(len(trains)):
             trains[i] = np.r_[t[np.abs(x - 0.15 * i) < 0.05], 52.1]
-        spikes = dict(times=trains, region=np.array(["CA1"] * 5 + ["CA3"], dtype=object))
+        spikes = {"times": trains, "region": np.array(["CA1"] * 5 + ["CA3"], dtype=object)}
         savemat(directory / "Session.position.behavior.mat", {"position": position})
         savemat(directory / "Session.spikes.cellinfo.mat", {"spikes": spikes})
         savemat(directory / "Session.SleepState.states.mat", {"SleepState": {"ints": {"NREMstate": [51, 56]}}})

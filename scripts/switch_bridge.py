@@ -77,8 +77,8 @@ def bridge(session, xy, rates, later, early, count, out):
             scores = k.score(ll, ("imm", "static", "diffusion", "fragmented"))
             scores["momentum"] = m.score(ll)
             for j, (gain, temp) in enumerate(settings):
-                info = dict(cohort=cohort, session=session, animal=session.split("/")[0], event=eid,
-                            config=config, gain=gain, temperature=temp, bins=len(counts), total=int(counts.sum()))
+                info = {"cohort": cohort, "session": session, "animal": session.split("/")[0], "event": eid,
+                            "config": config, "gain": gain, "temperature": temp, "bins": len(counts), "total": int(counts.sum())}
                 row = dict(info, **{key: score[j] for key, score in scores.items()})
                 if draft:
                     row["legacy_candidate"] = historical(ll[j], xy)

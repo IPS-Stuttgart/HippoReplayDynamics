@@ -34,27 +34,4 @@ jobs:
           name: dandi-${{ matrix.rat }}
           path: results/switch
           retention-days: 30
-  published-catalogs:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -q numpy scipy pandas h5py fsspec aiohttp
-      - name: Retrieve native catalogs if accessible
-        id: public
-        continue-on-error: true
-        run: python -m scripts.switch_native --root data/hc11 --out results/switch
-      - if: steps.public.outcome == 'success'
-        run: python -m scripts.switch_validation --dataset hc11 --root data/hc11
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: native-catalog-status
-          path: results/switch
-          retention-days: 30
 

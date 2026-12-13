@@ -33,6 +33,10 @@ ASSETS = {
 }
 
 
+# Maze geometry in each versioned asset's Session description.
+CIRCULAR = {"Achilles_11012013", "Cicero_09102014", "Gatsby_08282013"}
+
+
 def _intervals(table, wanted):
     labels = table["label"].asstr()[:].ravel()
     rows = np.column_stack((table["start_time"][:], table["stop_time"][:]))
@@ -42,12 +46,11 @@ def _intervals(table, wanted):
     return rows[keep]
 
 
-def _read_nwb(nwb):
+def _read_nwb(nwb, session):
     behavior = nwb["processing/behavior"]
-    name, = [key for key in behavior if key.endswith("LinearizedPosition")]
-    series, = [v for v in behavior[name].values() if "data" in v]
+    series = behavior["position/linearized_position"]
     data = series["data"]
-    if data.attrs["unit"] not in ("m", b"m"):
+    if data.attrs["unit"] not in ("meters", b"meters"):
         raise ValueError("Expected linearized meters")
     x = 100 * (data[:].reshape(-1).astype(float) * float(data.attrs.get("conversion", 1)) + float(data.attrs.get("offset", 0)))
     if "timestamps" in series:
@@ -58,18 +61,18 @@ def _read_nwb(nwb):
             raise ValueError("Unexpected tracking rate")
         times = float(series["starting_time"][()]) + np.arange(len(x)) / rate
     epochs = nwb["intervals/epochs"]
-    maze = _inside(times, times, _intervals(epochs, "mazeepoch")) & np.isfinite(x)
-    post = _intervals(epochs, "postepoch")
-    nrem = _intervals(behavior["states"], "nonrem")
+    maze = _inside(times, times, _intervals(epochs, "maze")) & np.isfinite(x)
+    post = _intervals(epochs, "post")
+    nrem = _intervals(behavior["sleep_states"], "nrem")
     length = float(np.ptp(x[maze]))
     x -= x[maze].min()
     if not 130 < length < 340:
         raise ValueError(f"Invalid MAZE span {length}")
-    circular = "circular" in name.lower()
+    if session not in ASSETS:
+        raise ValueError("Unrecognized session")
+    circular = session in CIRCULAR
     if circular:
         x %= length
-    elif "linearmaze" not in name.lower():
-        raise ValueError(f"Unknown maze {name}")
     units = nwb["units"]
     end = units["spike_times_index"][:].astype(np.int64)
     spikes = units["spike_times"][:]
@@ -91,7 +94,7 @@ def stream_session(session):
                 if stream.size != size:
                     raise ValueError("Unexpected NWB file size")
                 with h5py.File(stream, "r") as nwb:
-                    return _read_nwb(nwb)
+                    return _read_nwb(nwb, session)
         except (OSError, TimeoutError) as exc:
             print(session, "read failure", str(exc), flush=True)
             if attempt == 2:
@@ -170,7 +173,7 @@ def main():
         except Exception as exc:
             results[session]["error"] = f"{type(exc).__name__} {exc}"
             print(session, "unavailable", results[session]["error"], flush=True)
-        report = dict(dataset="DANDI:000044", version=VERSION, event_type="POST NREM MUA", sessions=results)
+        report = dict(dataset="DANDI:000044", version=VERSION, event_type="POST NREM MUA", labels="processing/behavior/sleep_states", sessions=results)
         log.write_text(json.dumps(report, indent=2) + "\n")
     if not sessions or not all(row["success"] for row in results.values()):
         raise SystemExit("Incomplete hc11 DANDI coverage, see per-session manifest")

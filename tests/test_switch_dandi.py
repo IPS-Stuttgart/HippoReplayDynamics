@@ -19,21 +19,21 @@ def test_nwb_series_intervals_and_ragged_units(tmp_path):
     import h5py
 
     with h5py.File(tmp_path / "fixture.nwb", "w") as f:
-        series = f.create_group("processing/behavior/1.6mLinearMazeLinearizedPosition/Series")
-        series.create_dataset("data", data=np.linspace(0., 1.6, 20)).attrs["unit"] = "m"
+        series = f.create_group("processing/behavior/position/linearized_position")
+        series.create_dataset("data", data=np.linspace(0., 1.6, 20)).attrs["unit"] = "meters"
         series.create_dataset("starting_time", data=5.).attrs["rate"] = 39.0625
         epochs = f.create_group("intervals/epochs")
-        epochs["label"] = ["MazeEpoch", "POSTEpoch"]
+        epochs["label"] = ["MAZE", "POST"]
         epochs["start_time"] = [5., 6.]
         epochs["stop_time"] = [6., 31.]
-        states = f.create_group("processing/behavior/states")
-        states["label"] = ["Non-REM", "REM"]
+        states = f.create_group("processing/behavior/sleep_states")
+        states["label"] = ["NREM", "REM"]
         states["start_time"] = [8., 14.]
         states["stop_time"] = [14., 17.]
         units = f.create_group("units")
         units["spike_times_index"] = [2, 3]
         units["spike_times"] = [12., 5.2, 5.5]
-        track, post, non_rem, trains = _read_nwb(f)
+        track, post, non_rem, trains = _read_nwb(f, "Achilles_10252013")
     assert track[2].all() and track[3] == 160. and not track[4]
     np.testing.assert_array_equal(post, [[6., 31.]])
     np.testing.assert_array_equal(non_rem, [[8., 14.]])

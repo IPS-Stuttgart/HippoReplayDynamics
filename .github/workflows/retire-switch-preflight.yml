@@ -1,0 +1,24 @@
+name: Retire the unused recording mount check
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/retire-switch-preflight.yml]
+permissions: {}
+jobs:
+  finish:
+    if: github.repository == 'IPS-Stuttgart/HippoReplayDynamics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Cancel only the queued preliminary check from this study
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api=repos/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49138754268
+          check=$(gh api "$api" --jq '.head_sha + " " + .status')
+          if [ "$check" = "20f84589088ead2960c255aaa703abef88a51932 queued" ]; then
+            gh api -X POST "$api/cancel"
+          fi

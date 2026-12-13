@@ -1,0 +1,92 @@
+name: Verify trajectory enrichment and temporal direction checks
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/trajectory-results.yml]
+  workflow_dispatch:
+    inputs:
+      scores:
+        type: string
+        description: Open-field screen run
+        default: "49152861440"
+      order:
+        type: string
+        description: External screen run
+        default: "49152954303"
+      lag:
+        type: string
+        description: Fixed lag comparison run
+        default: "49153365194"
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e ".[dev]"
+      - run: python -m pytest -q tests/test_replicate*.py tests/test_heading*.py tests/test_switch*.py tests/test_trajectory*.py
+      - run: python -m ruff check scripts/trajectory_screen.py scripts/trajectory_match.py scripts/trajectory_lag.py scripts/summarize_trajectory.py scripts/summarize_lags.py scripts/plot_trajectory.py tests/test_trajectory_{match,screen,lag,summary}.py
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.scores || '49152861440' }}
+          github-token: ${{ github.token }}
+          path: inputs/pf
+          pattern: "trend-pf-*"
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.order || '49152954303' }}
+          github-token: ${{ github.token }}
+          path: inputs/external
+          pattern: "trend-[cfl]*"
+          merge-multiple: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.lag || '49153365194' }}
+          github-token: ${{ github.token }}
+          path: inputs/lag
+          merge-multiple: false
+      - name: Check cohort identities and compute animal-level gains
+        run: |
+          python -m scripts.summarize_trajectory inputs summary
+          python -m scripts.summarize_lags inputs summary
+          python -m scripts.plot_trajectory summary
+          git rev-parse HEAD > summary/summary_commit.txt
+          python -m pip freeze > summary/environment.txt
+          {
+            echo "## Cross-cell trajectory enrichment"
+            echo "Bits per held-out spike averaged equally over animals"
+            echo
+            echo '```'
+            cat summary/primary.csv
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify published tables and hashes
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          import pandas as pd
+          stored = Path("docs/replay-trajectory-20261213")
+          for p in sorted(Path("summary").glob("*.csv")):
+              pd.testing.assert_frame_equal(pd.read_csv(p), pd.read_csv(stored / p.name),
+                                            check_exact=False, rtol=1e-9, atol=1e-10, check_dtype=False)
+              print(p.name, "verified")
+          assert json.loads((stored / "inputs.json").read_text()) == json.loads(Path("summary/inputs.json").read_text())
+          assert json.loads((stored / "lag_inputs.json").read_text()) == json.loads(Path("summary/lag_inputs.json").read_text())
+          print("All input hashes verified")
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-trajectory-results
+          path: summary
+          retention-days: 90

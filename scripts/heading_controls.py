@@ -44,7 +44,7 @@ def main():
     orders, simulations, start = [], [], time.perf_counter()
     for i, eid in enumerate(ids):
         c = count(eid, DT)
-        info = dict(animal=name.split("/")[0], session=name, event=eid, bins=len(c), total=c.sum())
+        info = {"animal": name.split("/")[0], "session": name, "event": eid, "bins": len(c), "total": c.sum()}
         ss = np.random.SeedSequence([SEED, crc32(name.encode()), eid])
         sim_seed, perm_seed = ss.spawn(2)
         simulations.extend({**info, **row} for row in calibrate(model, rates, c, sim_seed))

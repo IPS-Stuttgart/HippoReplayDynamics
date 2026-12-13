@@ -74,8 +74,8 @@ def main():
             if not all(np.isfinite(v).all() for v in result.values()):
                 raise ArithmeticError(key)
             for s, spikes in enumerate(n):
-                info = dict(animal=name.split("/")[0], session=name, event=eid, split=s,
-                            bins=x.shape[1], spikes=spikes, total=c.sum())
+                info = {"animal": name.split("/")[0], "session": name, "event": eid, "split": s,
+                            "bins": x.shape[1], "spikes": spikes, "total": c.sum()}
                 if key == "speed8":
                     memory.append({**info, **{k: v[s] for k, v in result.items()}})
                 rows.append({**info, "setting": key,

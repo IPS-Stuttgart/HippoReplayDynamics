@@ -20,8 +20,8 @@ class SummaryTests(unittest.TestCase):
         for i in range(4):
             for j in range(i+1):
                 for s in range(5):
-                    rows.append(dict(animal=str(i), session=str(i)+"a", event=j, split=s, spikes=s,
-                                     first=i*s*np.log(2), second=0.))
+                    rows.append({"animal": str(i), "session": str(i)+"a", "event": j, "split": s, "spikes": s,
+                                     "first": i*s*np.log(2), "second": 0.})
         result = []
         add_effects(result, "test", pd.DataFrame(rows), [("first", "second")])
         np.testing.assert_allclose([r["bits_per_spike"] for r in result], [0., 1., 2., 3.])

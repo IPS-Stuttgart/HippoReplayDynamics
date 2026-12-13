@@ -25,8 +25,8 @@ def conditional(a, joint):
     given = joint - a
     signed = integrate(joint) - integrate(a)
     flipped = logsumexp(opposite + given, axis=-1)
-    return dict(signed=signed, blind=np.logaddexp(signed, flipped) - np.log(2),
-                flipped=flipped, uniform=integrate(given))
+    return {"signed": signed, "blind": np.logaddexp(signed, flipped) - np.log(2),
+                "flipped": flipped, "uniform": integrate(given)}
 
 
 def odd(z, directions):

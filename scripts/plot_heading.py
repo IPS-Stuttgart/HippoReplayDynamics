@@ -38,7 +38,7 @@ def draw(root, *, panel="complement"):
     x = np.arange(5)
     for j, label in enumerate(aa):
         avg = label == "Mean"
-        kwargs = dict(marker=marks[j], color=colors[j], markersize=7 if avg else 5, markeredgecolor="white", markeredgewidth=.6)
+        kwargs = {"marker": marks[j], "color": colors[j], "markersize": 7 if avg else 5, "markeredgecolor": "white", "markeredgewidth": .6}
         ax.plot(x+(j-2)*.092, aa[label], ls="", **kwargs)
         bx.plot(x, bb[label], label=label.replace("Rat", "Rat "), lw=2.7 if avg else 1.25, **kwargs)
     for a in (ax, bx):

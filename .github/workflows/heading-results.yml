@@ -102,7 +102,7 @@ jobs:
           github-token: ${{ github.token }}
           path: inputs/previous
           merge-multiple: true
-      - name: Verify cohort membership, paired scores and input hashes
+      - name: Audit cohort membership, paired scores and input hashes
         run: |
           python -m scripts.summarize_heading inputs summary
           python -m scripts.plot_heading summary

@@ -1,7 +1,7 @@
 """Check the sparse recursion against a dense full-state transition matrix."""
 
-from itertools import product
 import unittest
+from itertools import product
 
 import numpy as np
 

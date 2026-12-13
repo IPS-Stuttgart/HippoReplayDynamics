@@ -97,9 +97,9 @@ def add_effects(out, panel, table, pairs, unit="spikes"):
         rows = []
         for name, group in t.groupby("animal"):
             require(group[unit].sum() > 0, "zero animal denominator")
-            rows.append(dict(panel=panel, model=left, reference=right, animal=name, events=len(group),
-                             wins=int((group.delta > 1e-9).sum()), ties=int((group.delta.abs() <= 1e-9).sum()),
-                             bits_per_spike=group.delta.sum()/group[unit].sum()/LOG2))
+            rows.append({"panel": panel, "model": left, "reference": right, "animal": name, "events": len(group),
+                             "wins": int((group.delta > 1e-9).sum()), "ties": int((group.delta.abs() <= 1e-9).sum()),
+                             "bits_per_spike": group.delta.sum()/group[unit].sum()/LOG2})
         out.extend(rows)
 
 
@@ -110,9 +110,9 @@ def report_effects(out, rows):
     for key, g in rats.groupby(["panel", "model", "reference"], sort=False):
         v = g.bits_per_spike
         require(len(g) == 4 and g.animal.nunique() == 4, "not four animal estimates")
-        summary.append(dict(panel=key[0], model=key[1], reference=key[2], events=g.events.sum(),
-                            bits_per_spike=v.mean(), positive_animals=(v > 0).sum(), min_animal=v.min(),
-                            max_animal=v.max(), wins=g.wins.sum(), ties=g.ties.sum()))
+        summary.append({"panel": key[0], "model": key[1], "reference": key[2], "events": g.events.sum(),
+                            "bits_per_spike": v.mean(), "positive_animals": (v > 0).sum(), "min_animal": v.min(),
+                            "max_animal": v.max(), "wins": g.wins.sum(), "ties": g.ties.sum()})
     df = pd.DataFrame(summary)
     df.to_csv(out/"contrasts.csv", index=False, float_format="%.10g")
     return df
@@ -141,9 +141,9 @@ def analyze_primary(base, rows, out):
                     for j in range(d):
                         u, v = f[x+str(j)], f[y+str(j)]
                         total += (u.sum()*v.sum() - (u*v).sum())/(len(f)-1)/2
-            directions.append(dict(panel=name, animal=animal, whole=a.whole_dot.mean(), within=a.within_dot.mean(),
-                                   across=a.across_dot.mean(), mismatched=total/len(a),
-                                   corrected_across=a.across_dot.mean()-total/len(a)))
+            directions.append({"panel": name, "animal": animal, "whole": a.whole_dot.mean(), "within": a.within_dot.mean(),
+                                   "across": a.across_dot.mean(), "mismatched": total/len(a),
+                                   "corrected_across": a.across_dot.mean()-total/len(a)})
     pd.DataFrame(sessions).to_csv(out/"sessions.csv", index=False, float_format="%.10g")
     pd.DataFrame(directions).to_csv(out/"agreement.csv", index=False, float_format="%.10g")
 
@@ -161,7 +161,7 @@ def analyze_panel(mem, settings, orders, sim, rows, out):
         paired["real"] = paired.signed - paired.redraw
         paired["shuffled"] = paired.signed_alt - paired.redraw_alt
         add_effects(rows, "order_"+kind, paired, [("real", "shuffled"), ("signed_alt", "redraw_alt"), ("signed_alt", "blind_alt")])
-        moved.append(dict(kind=kind, spike_fraction=o.moved.sum()/o.total.sum()))
+        moved.append({"kind": kind, "spike_fraction": o.moved.sum()/o.total.sum()})
     pd.DataFrame(moved).to_csv(out/"shuffle_coverage.csv", index=False, float_format="%.10g")
     for name, group in sim.groupby("truth"):
         add_effects(rows, "sim_"+name, group, [("signed", x) for x in ("redraw", "blind", "axis", "d60", "d120")])
@@ -215,13 +215,13 @@ def influence(root, base, out):
             n = int(np.ceil(.1*len(rows)))
             one = int(np.ceil(.01*len(rows)))
 
-            def score(sample):
-                return sample.delta.sum()/sample[unit].sum()/LOG2
+            def score(sample, denominator=unit):
+                return sample.delta.sum()/sample[denominator].sum()/LOG2
 
-            results.append(dict(panel=panel, model=left, reference=right, animal=rat,
-                                median_nats=rows.delta.median(), raw=score(rows),
-                                omit_top_1pct=score(rows.iloc[:-one]), omit_top_10pct=score(rows.iloc[:-n]),
-                                omit_both_10pct=score(rows.iloc[n:-n])))
+            results.append({"panel": panel, "model": left, "reference": right, "animal": rat,
+                                "median_nats": rows.delta.median(), "raw": score(rows),
+                                "omit_top_1pct": score(rows.iloc[:-one]), "omit_top_10pct": score(rows.iloc[:-n]),
+                                "omit_both_10pct": score(rows.iloc[n:-n])})
     pd.DataFrame(results).to_csv(out/"influence.csv", index=False, float_format="%.10g")
 
 

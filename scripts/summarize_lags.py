@@ -9,6 +9,7 @@ import pandas as pd
 
 from scripts.summarize_switch import require
 from scripts.summarize_trajectory import E, K, bits, load
+from scripts.trajectory_overlap import common_counts
 
 
 def aggregate_lags(z, f):
@@ -48,6 +49,7 @@ def main():
     z = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
     animals, summary = aggregate_lags(z, f)
     args.out.mkdir(exist_ok=True, parents=True)
+    common_counts(z).to_csv(args.out/"overlap.csv", index=False, float_format="%.10g")
     animals.to_csv(args.out/"lag_animals.csv", index=False, float_format="%.10g")
     summary.to_csv(args.out/"lags.csv", index=False, float_format="%.10g")
     hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}

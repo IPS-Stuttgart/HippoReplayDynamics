@@ -33,7 +33,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -q -e ".[dev]"
       - run: python -m pytest -q tests/test_replicate*.py tests/test_heading*.py tests/test_switch*.py tests/test_trajectory*.py
-      - run: python -m ruff check scripts/trajectory_screen.py scripts/trajectory_match.py scripts/trajectory_lag.py scripts/summarize_trajectory.py scripts/summarize_lags.py scripts/plot_trajectory.py tests/test_trajectory_{match,screen,lag,summary}.py
+      - run: python -m ruff check scripts/trajectory_screen.py scripts/trajectory_match.py scripts/trajectory_lag.py scripts/trajectory_overlap.py scripts/summarize_trajectory.py scripts/summarize_lags.py scripts/plot_trajectory.py tests/test_trajectory_{match,screen,lag,summary}.py
       - uses: actions/download-artifact@v7
         with:
           run-id: ${{ inputs.scores || '49152861440' }}

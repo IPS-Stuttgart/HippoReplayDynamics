@@ -194,7 +194,7 @@ def scores(model, slow, batches, indices):
     return {k: v.reshape(len(batches), -1).mean(axis=1) for k, v in out.items()}
 
 
-def analyze(d, task, animal, session):
+def analyze(d, task, animal, session, *, order_only=False):
     seed = SEED + crc32((task+"/"+animal+"/"+session).encode())
     fitted, qc = fit(d, task)
     ix, eligible = select_events(d["ripples"], seed)
@@ -212,7 +212,7 @@ def analyze(d, task, animal, session):
     # Sort by duration only to minimize zero-padding. Selection is already fixed.
     events = d["ripples"]
     order = ix[np.argsort(events[ix, 1]-events[ix, 0], kind="stable")]
-    rows = []
+    rows, vectors = [], []
     for start in range(0, len(order), 12):
         bat, indices, group = [], [], []
         for j in order[start:start+12]:
@@ -227,8 +227,17 @@ def analyze(d, task, animal, session):
             group.append({**meta, "event": int(j), "bins": len(c), "total": c.sum(),
                           "spikes": f[2].mean(), "late_spikes": tot[-(len(c)//2):].sum()/2,
                           "empty_splits": (f[2] == 0).sum(), "moved": tot[perm != np.arange(len(c))].sum()})
+        if order_only:
+            from scripts.replicate_order import directions, paired
+            vectors.append(directions(model, bat))
+            rows.extend(group)
+            continue
         result = scores(model, slow, bat, indices)
         rows.extend({**row, **{k: v[i] for k, v in result.items()}} for i, row in enumerate(group))
+    if order_only:
+        metrics = paired(np.concatenate(vectors))
+        for i, row in enumerate(rows):
+            row.update({k: v[i] for k, v in metrics.items()})
     qc.update(status="ok", selected=len(rows))
     return rows, qc
 
@@ -239,6 +248,7 @@ def main():
     p.add_argument("animal")
     p.add_argument("--root", type=Path, default=Path("data-kf"))
     p.add_argument("--out", type=Path, default=Path("replication"))
+    p.add_argument("--order-only", action="store_true")
     args = p.parse_args()
     task, animal = args.task, args.animal
     if task == "linear":
@@ -264,7 +274,7 @@ def main():
                 if task != "linear":
                     fetch(item, path)
                 d = read_session(path)
-            records, quality = analyze(d, task, animal, session)
+            records, quality = analyze(d, task, animal, session, order_only=args.order_only)
             rows.extend(records)
             qc.append(quality)
             print(key, session, quality["units"], quality["status"], len(records), round(time.perf_counter()-begin, 2), flush=True)

@@ -1,0 +1,74 @@
+name: Test time reversal across ripple halves
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/replicate-order.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - {task: cheese, animal: E14-tbr2Cre-Ai32-1}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-2}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-3}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-5}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-6}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-7}
+          - {task: cheese, animal: iuvE14-cagCre-ef1aDIOchr2-8}
+          - {task: cheese, animal: iuvE15-camkiiCre-cagDIOchr2-1}
+          - {task: linear, animal: Con_1}
+          - {task: linear, animal: Con_2}
+          - {task: linear, animal: Con_3}
+          - {task: linear, animal: Exp_1}
+          - {task: linear, animal: Exp_3}
+          - {task: linear, animal: Exp_4}
+          - {task: figure8, animal: e13-16f1}
+          - {task: figure8, animal: e13-26m1}
+          - {task: figure8, animal: e14-2m2}
+          - {task: figure8, animal: e14-2m3}
+          - {task: figure8, animal: e15-10m1}
+          - {task: figure8, animal: e15-13f1}
+          - {task: figure8, animal: e15-9f1}
+          - {task: figure8, animal: e16-1f1}
+          - {task: figure8, animal: e16-2m1}
+          - {task: figure8, animal: e16-3m1}
+          - {task: figure8, animal: e16-3m2}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q numpy scipy pandas h5py
+      - name: Verify schema handling and likelihood equivalence
+        run: python -m unittest discover -s tests -p 'test_replicate*.py'
+      - uses: actions/checkout@v6
+        if: matrix.task == 'linear'
+        with:
+          repository: mattrkleinman/KleinmanFoster_2025_eLife
+          ref: f06c9b06ed51210ba25ab5a81b4787f595fa2ce6
+          path: data-kf
+          persist-credentials: false
+          sparse-checkout: Experiment_1/${{ matrix.animal }}
+      - name: Time-odd direction within and across disjoint spike populations
+        run: python -m scripts.replicate_direction ${{ matrix.task }} ${{ matrix.animal }} --order-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-${{ matrix.task }}-${{ matrix.animal }}
+          path: replication
+          retention-days: 60
+          if-no-files-found: error

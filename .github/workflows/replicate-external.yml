@@ -1,4 +1,4 @@
-name: Directional replication external
+name: Independent replay cohorts with matched controls
 on:
   push:
     branches: [research/replay-switch-validation-20261213]
@@ -63,7 +63,7 @@ jobs:
           path: data-kf
           persist-credentials: false
           sparse-checkout: Experiment_1/${{ matrix.animal }}
-      - name: Predict spikes in unseen neurons and later bins
+      - name: Evaluate frozen contrasts plus diffusion and reversed-time controls
         run: python -m scripts.replicate_direction ${{ matrix.task }} ${{ matrix.animal }}
       - uses: actions/upload-artifact@v4
         if: always()

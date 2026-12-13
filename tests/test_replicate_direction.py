@@ -24,6 +24,7 @@ class TestReplication(unittest.TestCase):
             late = half_scores(h, a, b)
             self.assertAlmostEqual((late["decay"]-late["uniform_late"]).mean(), out["late"][i], places=10)
             self.assertAlmostEqual((late["decay"]-late["decay_blind"]).mean(), out["late_sign"][i], places=10)
+            self.assertAlmostEqual((late["decay"]-late["decay_reversed"]).mean(), out["late_vs_reversed"][i], places=10)
             ll = np.concatenate([a, a+b])
             for law, matrix in (("ms96", ll), ("shuffle96", ll[:, ::-1])):
                 score = delta(memory_score(h.k, matrix, np.exp(-4/96)))

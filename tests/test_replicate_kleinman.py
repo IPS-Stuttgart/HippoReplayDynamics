@@ -46,6 +46,17 @@ class KleinmanTest(unittest.TestCase):
         np.testing.assert_array_equal(s["speed"], [0., 9., 5100., 0.])
         self.assertTrue((np.diff(s["time"]) > 0.).all())
 
+    def test_small_terminal_camera_reversal(self):
+        self.meta["velocity"] = [[10., 0.], [10.03, 1.], [10.06, 0.], [10.057, 0.], [10.09, 0.]]
+        self.write("session_info", self.meta)
+        s = read_session(self.path)
+        np.testing.assert_array_equal(s["time"], [10., 10.03, 10.06, 10.09])
+        self.assertEqual(s["info"]["stationary_backsteps"], 1)
+        self.meta["velocity"][3][1] = 5.
+        self.write("session_info", self.meta)
+        with self.assertRaisesRegex(ValueError, "clock"):
+            read_session(self.path)
+
     def test_only_complete_experiment_one(self):
         for experiment in ("Experiment_1", "Experiment_2"):
             other = self.root / experiment / "Con_1" / "20210525_run1"

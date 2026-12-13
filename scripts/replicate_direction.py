@@ -141,17 +141,19 @@ def delta(z):
 
 def predict_late(model, batches):
     # Form each half before adding neutral padding, preserving each event's delay.
-    early, late, weights = [], [], []
+    early, early_reversed, late, weights = [], [], [], []
     for a, b, _ in batches:
         bins = a.shape[1]
         h = bins//2
         early.append(np.concatenate([a[:, :h], b[:, :h]]))
+        early_reversed.append(early[-1][:, ::-1])
         late.append(np.concatenate([b[:, -h:], a[:, -h:]]))
         weights.extend([np.exp(-DT*(bins-h)/.096)]*(len(a)*2))
-    le, ll = model.logs(np.stack([pad(early), pad(late)]))
+    le, lr, ll = model.logs(np.stack([pad(early), pad(early_reversed), pad(late)]))
     w = np.array(weights)[:, None]
     q = log_softmax(le, axis=1)
     mixed = np.logaddexp(np.log(w)+q, np.log1p(-w)-np.log(len(model.u)))
+    backward = np.logaddexp(np.log(w)+log_softmax(lr, axis=1), np.log1p(-w)-np.log(len(model.u)))
     same = logsumexp(mixed+ll, axis=1)
     flip = logsumexp(np.roll(mixed, len(model.u)//2, axis=1)+ll, axis=1)
 
@@ -159,6 +161,7 @@ def predict_late(model, batches):
         return v.reshape(len(batches), 2, -1).mean(axis=1).ravel()
 
     return {"late": pair(same-integrate(ll)), "late_sign": pair(same-np.logaddexp(same, flip)+np.log(2)),
+            "late_vs_reversed": pair(same-logsumexp(backward+ll, axis=1)),
             "late_fixed": pair(logsumexp(q+ll, axis=1)-integrate(ll))}
 
 
@@ -170,8 +173,9 @@ def scores(model, slow, batches, indices):
     za, zjoint = np.split(model.logs(data), 2)
     out = conditional(za, zjoint)
     out["redraw"] = delta(evaluate(model.k.redraw))
-    out["d60"] = delta(evaluate(model.k.diff))
-    out["d90"] = delta(evaluate(model.other["d90"]))
+    for name, kernel in model.other.items():
+        if name.startswith("d"):
+            out[name] = delta(evaluate(kernel))
     out["axis"] = delta(integrate(np.stack([evaluate(d) for d in model.axes], axis=-1)))
     for ms in (24, 96, 192):
         out[f"ms{ms}"] = delta(memory_score(model.k, data, np.exp(-DT*1000/ms)))
@@ -201,7 +205,9 @@ def analyze(d, task, animal, session):
         return [], qc
     centers, rates, trains = fitted
     model = Heading(centers, wide=False)
-    model.other["d90"] = _gaussian(centers, 90*np.sqrt(DT), np.zeros(centers.shape[1]), None)
+    # Additional sensitivity only. Select the diffusion scale on other animals.
+    for sigma in (30, 45, 75, 90, 120, 180):
+        model.other[f"d{sigma}"] = _gaussian(centers, sigma*np.sqrt(DT), np.zeros(centers.shape[1]), None)
     slow = Heading(centers, speed=4., wide=False)
     # Sort by duration only to minimize zero-padding. Selection is already fixed.
     events = d["ripples"]

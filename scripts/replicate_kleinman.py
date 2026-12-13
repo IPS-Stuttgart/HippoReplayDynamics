@@ -77,6 +77,13 @@ def read_session(path):
     t = velocity[:, 0]
     speed = np.abs(velocity[:, 1])
     x = x[:len(t)]
+    # Two Exp_1 files have one 2.933 ms backstep in the last four stationary
+    # frames. Drop that sample only. Neither the spike nor event clock changes.
+    backwards = np.flatnonzero(np.diff(t) < 0)+1
+    if backwards.size == 1:
+        j = int(backwards[0])
+        if j >= len(t)-4 and t[j-1]-t[j] < .004 and (speed[j-1:j+1] == 0).all():
+            t, x, speed = (np.delete(v, j) for v in (t, x, speed))
     if not np.isfinite(t).all() or (np.diff(t) < 0).any():
         raise ValueError(f"{path}: invalid tracking clock")
     # Keep the final sample at a duplicated camera timestamp, ensuring that
@@ -98,6 +105,7 @@ def read_session(path):
         "n_clusters": len(np.unique(pairs[:, 0])),
         "n_tetrodes": len(np.unique(pairs[:, 1])),
         "n_bad_tracking": int((~valid).sum()),
+        "stationary_backsteps": int(backwards.size),
         "n_duplicate_frames": int((~keep).sum()),
     }
     return {

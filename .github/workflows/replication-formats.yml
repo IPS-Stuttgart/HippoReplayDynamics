@@ -1,0 +1,60 @@
+name: Inspect external ripple formats
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/replication-formats.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q scipy h5py
+      - run: |
+          mkdir schema
+          python -u - <<'PY'
+          import numpy as np, scipy.io as io, h5py, urllib.request as net, pathlib, hashlib
+          def get(url):
+              with net.urlopen(url, timeout=40) as r:
+                  return r.read()
+          for name in ['session_info','ripple_events','spike_data','sdes']:
+              try:
+                  b=get("https://raw.githubusercontent.com/mattrkleinman/KleinmanFoster_2025_eLife/f06c9b06ed51210ba25ab5a81b4787f595fa2ce6/Experiment_1/Con_1/20210524_run1/"+name+".mat")
+                  import io as fileio
+                  d=io.loadmat(fileio.BytesIO(b),simplify_cells=True)
+                  with open('schema/'+name+'.txt','w') as out:
+                      for k,v in d.items():
+                          if k.startswith('_'): continue
+                          for key,x in (v if isinstance(v,dict) else {k:v}).items():
+                              print(k,key,np.shape(x),str(x)[:480], file=out)
+                              if key.startswith('spike'):
+                                  print('unique',len(np.unique(x[:,1])),len(np.unique(x[:,1:],axis=0)),file=out)
+              except Exception as e: print(name,repr(e))
+          for blob in ["6ff78c42-7c1c-492d-ac48-cf39f5a3870f","1321c20e-db14-405f-9591-0583bbc92e39"]:
+              try:
+                  path=pathlib.Path("test.nwb")
+                  path.write_bytes(get("https://dandiarchive.s3.amazonaws.com/blobs/"+blob[:3]+"/"+blob[3:6]+"/"+blob))
+                  with h5py.File(path,'r') as f, open('schema/'+blob+'.txt','w') as out:
+                      def describe(key,x):
+                          if not key.startswith(('units/','processing/','intervals/','acquisition/')) or not isinstance(x,h5py.Dataset): return
+                          s=str(x[:3])[:130] if x.ndim==1 or x.ndim==2 and x.shape[1]<5 else ''
+                          print(key,x.shape,x.dtype,s,str(x.attrs.get("unit","")),file=out)
+                          if key in ('units/location','units/cell_type','processing/behavior/SleepStates/label','processing/behavior/subSessions/label'):
+                              print(np.unique(x[:],return_counts=True),file=out)
+                      f.visititems(describe)
+              except Exception as e: print(blob,repr(e))
+          try:
+              with net.urlopen(net.Request('https://data.mendeley.com/public-files/datasets/4xk5w69yr5/files/86bf02bf-0e2a-4ec0-a58d-79f8a9b66226/file_downloaded',headers={'Range':'bytes=0-199'}),timeout=20) as r:
+                  print('igata',r.status,r.headers.get('Content-Range'),r.read(12))
+          except Exception as e: print(repr(e))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schema
+          path: schema/
+          retention-days: 3

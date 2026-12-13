@@ -1,0 +1,93 @@
+name: Verify and summarize switching experiments
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/switch-results.yml]
+  workflow_dispatch:
+    inputs:
+      pf:
+        description: pf run ID
+        type: string
+        default: "49139087626"
+      external:
+        description: external run ID
+        type: string
+        default: "49139547106"
+      bridge:
+        description: bridge run ID
+        type: string
+        default: "49139295750"
+      momentum:
+        description: momentum run ID
+        type: string
+        default: "49139547158"
+      direction:
+        description: direction run ID
+        type: string
+        default: "49139686447"
+permissions:
+  actions: read
+  contents: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e ".[dev]"
+      - run: python -m pytest -q tests/test_switch*.py
+      - run: python -m ruff check scripts/switch*.py scripts/summarize_switch.py tests/test_switch*.py
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.pf || '49139087626' }}
+          github-token: ${{ github.token }}
+          path: inputs/pf
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.external || '49139547106' }}
+          github-token: ${{ github.token }}
+          path: inputs/external
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.bridge || '49139295750' }}
+          github-token: ${{ github.token }}
+          path: inputs/bridge
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.momentum || '49139547158' }}
+          github-token: ${{ github.token }}
+          path: inputs/momentum
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.direction || '49139686447' }}
+          github-token: ${{ github.token }}
+          path: inputs/direction
+          merge-multiple: true
+      - name: Verify event and split identities and summarize by animal
+        run: |
+          python -m scripts.summarize_switch inputs summary
+          git rev-parse HEAD > summary/summary_commit.txt
+          python -m pip freeze > summary/environment.txt
+          {
+            echo '## Held-out scores'
+            echo 'Positive values favor the named model over its comparator.'
+            echo
+            echo '```'
+            cat summary/heldout.csv
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-switching-summary
+          path: summary
+          retention-days: 90
+

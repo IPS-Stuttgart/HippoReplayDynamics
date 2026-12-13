@@ -1,0 +1,63 @@
+name: Check heading memory and turn laws outside the scale panel
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/heading-holdout.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  holdout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - {rat: 1, day: 1, part: 0, parts: 1}
+          - {rat: 1, day: 2, part: 0, parts: 2}
+          - {rat: 1, day: 2, part: 1, parts: 2}
+          - {rat: 2, day: 1, part: 0, parts: 1}
+          - {rat: 2, day: 2, part: 0, parts: 1}
+          - {rat: 3, day: 1, part: 0, parts: 2}
+          - {rat: 3, day: 1, part: 1, parts: 2}
+          - {rat: 3, day: 2, part: 0, parts: 1}
+          - {rat: 4, day: 1, part: 0, parts: 3}
+          - {rat: 4, day: 1, part: 1, parts: 3}
+          - {rat: 4, day: 1, part: 2, parts: 3}
+          - {rat: 4, day: 2, part: 0, parts: 2}
+          - {rat: 4, day: 2, part: 1, parts: 2}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e ".[dev]"
+      - uses: ./.github/actions/ensure-pfeiffer-foster-dataset
+        with:
+          dataset-root: data/DataSetFromPfeifferFoster
+          session: Rat1/Open1
+          cache-key: hipporeplayimm-dataset-${{ runner.os }}-rclone-v1
+          webdav-url: ${{ secrets.PFEIFFERFOSTER_WEBDAV_URL }}
+          webdav-key: ${{ secrets.PFEIFFERFOSTER_DATA_KEY }}
+          webdav-password: ${{ secrets.PFEIFFERFOSTER_DATA_PASSWORD }}
+      - name: Check likelihood normalization, transition recursions and cohort selection
+        run: python -m pytest -q tests/test_heading*.py
+      - name: Compare turn laws and heading retention on the complement
+        run: python -m scripts.heading_holdout --session Rat${{ matrix.rat }}/Open${{ matrix.day }} --part ${{ matrix.part }} --parts ${{ matrix.parts }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: holdout-pf-${{ matrix.rat }}-${{ matrix.day }}-${{ matrix.part }}
+          path: results/heading
+          retention-days: 30
+          if-no-files-found: error
+

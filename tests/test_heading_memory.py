@@ -9,7 +9,7 @@ from scripts.heading_memory import memory_score
 from scripts.switch_kernels import Kernels
 
 
-def _dense(k, obs, rule):
+def _dense(k, obs, rule, turns="uniform"):
     h = len(k.drift)
     states = list(product(range(3), range(h), range(k.n)))
     transition = np.empty((len(states), len(states)))
@@ -23,6 +23,11 @@ def _dense(k, obs, rule):
             else:
                 retain = rule
             p_angle = retain * (a == b) + (1 - retain) / h
+            if turns == "reverse":
+                p_angle = (1 + retain)/2*(a == b) + (1-retain)/2*((b-a)%h == h//2)
+            elif turns == "neighbor":
+                turn_rate = (1-retain)/(1-np.cos(2*np.pi/h))
+                p_angle = (1-turn_rate)*(a == b) + turn_rate/2*((b-a)%h in (1, h-1))
             p_location = (k.hold[y, x], k.drift[b][y, x], 1.0 / k.n)[r]
             transition[i, j] = p_mode * p_angle * p_location
     np.testing.assert_allclose(transition.sum(axis=1), 1.0)
@@ -41,6 +46,15 @@ class TestHeadingMemory(unittest.TestCase):
             actual = memory_score(k, np.log(obs), rule)
             expected = [_dense(k, row, rule) for row in obs]
             np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
+
+    def test_turn_laws(self):
+        k = Kernels(np.array([[0., 0.], [0., 6.], [6., 0.]]))
+        obs = np.random.default_rng(70).uniform(0.01, 1, (2, 10, 3))
+        for law in ("reverse", "neighbor"):
+            scores = memory_score(k, np.log(obs), .94, turns=law)
+            np.testing.assert_allclose(scores, [_dense(k, x, .94, law) for x in obs], atol=1e-12)
+        with self.assertRaises(ValueError):
+            memory_score(k, np.log(obs), 0.5, turns="neighbor")
 
     def test_endpoints(self):
         k = Kernels(np.array(list(product(range(4), repeat=2))) * 6.0)

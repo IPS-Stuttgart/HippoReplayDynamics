@@ -7,7 +7,7 @@ import numpy as np
 from scripts.switch_kernels import Kernels
 
 
-def memory_score(kernels: Kernels, loglik: np.ndarray, retention: float | str) -> np.ndarray:
+def memory_score(kernels: Kernels, loglik: np.ndarray, retention: float | str, *, turns="uniform") -> np.ndarray:
     """Return log evidence per batch item for (batch, time, state) emissions.
 
     A numeric retention p mixes the identity and a uniform heading redraw as
@@ -20,6 +20,10 @@ def memory_score(kernels: Kernels, loglik: np.ndarray, retention: float | str) -
     heading is independent of location and mode. The destination heading
     determines the drift kernel on each transition.
     """
+    if turns not in ("uniform", "reverse", "neighbor"):
+        raise ValueError("invalid turn law")
+    if isinstance(retention, str) and turns != "uniform":
+        raise ValueError("turn laws need numeric retention")
     if isinstance(retention, str):
         if retention not in ("reset", "episode"):
             raise ValueError("unknown heading refresh rule")
@@ -34,6 +38,11 @@ def memory_score(kernels: Kernels, loglik: np.ndarray, retention: float | str) -
 
     batch, _, n = ll.shape
     h = len(kernels.drift)
+    # Alternate turn laws match the one-step heading autocorrelation p.
+    if turns == "neighbor":
+        change = (1-p)/(1-np.cos(2*np.pi/h))
+        if change > 1:
+            raise ValueError("retention too low for nearest-neighbor turns")
     s = kernels.s
     q = (1.0 - s) / 2
     peaks = ll.max(axis=-1)
@@ -58,8 +67,15 @@ def memory_score(kernels: Kernels, loglik: np.ndarray, retention: float | str) -
                 next_drift = shared + (s - q) * drift
             if p < 1.0:
                 for pred in (next_hold, next_drift, jump_mass):
-                    redraw = (1.0 - p) * pred.mean(axis=0)
-                    pred *= p
+                    if turns == "uniform":
+                        redraw = (1.0 - p) * pred.mean(axis=0)
+                        pred *= p
+                    elif turns == "reverse":
+                        redraw = ((1.0 - p)/2) * np.roll(pred, h//2, axis=0)
+                        pred *= (1+p)/2
+                    else:
+                        redraw = change/2 * (np.roll(pred, 1, axis=0) + np.roll(pred, -1, axis=0))
+                        pred *= 1-change
                     pred += redraw
             elif retention == "reset":
                 jump_mass[:] = jump_mass.mean(axis=0)

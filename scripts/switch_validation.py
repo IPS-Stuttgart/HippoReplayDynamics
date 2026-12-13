@@ -45,7 +45,7 @@ def sample_later(run_ids, starts, limit, seed):
     return [int(rng.choice(chunk)) for chunk in np.array_split(later, limit)]
 
 
-def pf_session(root, name, limit, *, followup=False):
+def pf_session(root, name, limit, *, followup=False, partition=False):
     from hipporeplayimm.data import load_replay_session
     from hipporeplayimm.encoding import EmissionConfig, EncodingConfig, build_emissions, fit_place_field_encoding
 
@@ -53,7 +53,8 @@ def pf_session(root, name, limit, *, followup=False):
     enc = fit_place_field_encoding(s, EncodingConfig(bin_size_cm=6.0, smoothing_sigma_bins=2.0, min_speed_cm_s=5.0, exclude_ripple_intervals=True))
     ids = s.ripple_indices_in_run()
     chosen = sample_later(ids, s.ripple_events[:, 0], limit, SEED + crc32(name.encode()))
-    if followup:
+    first_draw = chosen
+    if followup or partition:
         remaining = ids[~np.isin(ids, chosen)]
         chosen = sample_later(remaining, s.ripple_events[:, 0], limit, SEED + crc32(name.encode()) + 100000)
     print(name, "RUN candidates", len(ids), "encoder", enc.rates_hz.shape, flush=True)
@@ -62,6 +63,13 @@ def pf_session(root, name, limit, *, followup=False):
         e = build_emissions(s, enc, int(event), EmissionConfig(time_bin_s=dt, spike_rate_scale=2.0))
         return e.spike_counts[np.isclose(e.bin_durations, dt, atol=1e-9, rtol=0)]
 
+    if partition:
+        previous = {"early": ids[:20].tolist(), "later": first_draw, "direction": chosen}
+        used = {i for group in previous.values() for i in group}
+        if len(used) != 20 + 2 * limit:
+            raise ValueError("overlapping cohorts")
+        groups = {**previous, "remaining": [int(i) for i in ids if i not in used]}
+        return enc.bin_centers, enc.rates_hz, groups, count
     return enc.bin_centers, enc.rates_hz, chosen, ids[:20].tolist(), count
 
 

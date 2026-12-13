@@ -134,7 +134,7 @@ def bursts(detectors, post, nrem):
     return np.asarray(intervals)
 
 
-def run_session(session, out, limit, status):
+def run_session(session, out, limit, status, analyzer=analyze):
     track, post, nrem, trains = stream_session(session)
     seed = SEED + crc32(session.encode())
     rng = np.random.default_rng(seed)
@@ -150,7 +150,7 @@ def run_session(session, out, limit, status):
                   eligible_mua=len(candidates), selected=len(events), selected_ids=[i for i, _ in events])
     print(session, "units, detection, scoring, candidates, selected",
           len(trains), len(detect), len(held), len(candidates), len(events), flush=True)
-    analyze(session.split("_")[0] + "/" + session, centers, rates, events, "hc11_dandi", out, period)
+    analyzer(session.split("_")[0] + "/" + session, centers, rates, events, "hc11_dandi", out, period)
     status["success"] = True
 
 

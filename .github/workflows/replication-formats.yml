@@ -18,28 +18,16 @@ jobs:
       - run: |
           mkdir schema
           python -u - <<'PY'
-          import numpy as np, scipy.io as io, h5py, urllib.request as net, pathlib, hashlib
+          import numpy as np, h5py, urllib.request as net, pathlib
           def get(url):
               with net.urlopen(url, timeout=40) as r:
                   return r.read()
-          for name in ['session_info','ripple_events','spike_data','sdes']:
-              try:
-                  b=get("https://raw.githubusercontent.com/mattrkleinman/KleinmanFoster_2025_eLife/f06c9b06ed51210ba25ab5a81b4787f595fa2ce6/Experiment_1/Con_1/20210524_run1/"+name+".mat")
-                  import io as fileio
-                  d=io.loadmat(fileio.BytesIO(b),simplify_cells=True)
-                  with open('schema/'+name+'.txt','w') as out:
-                      for k,v in d.items():
-                          if k.startswith('_'): continue
-                          for key,x in (v if isinstance(v,dict) else {k:v}).items():
-                              print(k,key,np.shape(x),str(x)[:480], file=out)
-                              if key.startswith('spike'):
-                                  print('unique',len(np.unique(x[:,1])),len(np.unique(x[:,1:],axis=0)),file=out)
-              except Exception as e: print(name,repr(e))
-          for blob in ["6ff78c42-7c1c-492d-ac48-cf39f5a3870f","1321c20e-db14-405f-9591-0583bbc92e39"]:
+          for blob in ["3f647b17-8535-4e4a-a75d-17011238ebf7","a6bebce7-e7cb-466f-b6a6-d450aa9ac189"]:
               try:
                   path=pathlib.Path("test.nwb")
                   path.write_bytes(get("https://dandiarchive.s3.amazonaws.com/blobs/"+blob[:3]+"/"+blob[3:6]+"/"+blob))
                   with h5py.File(path,'r') as f, open('schema/'+blob+'.txt','w') as out:
+                      print(f['processing/behavior'].attrs.get('description'), file=out)
                       def describe(key,x):
                           if not key.startswith(('units/','processing/','intervals/','acquisition/')) or not isinstance(x,h5py.Dataset): return
                           s=str(x[:3])[:130] if x.ndim==1 or x.ndim==2 and x.shape[1]<5 else ''
@@ -48,11 +36,6 @@ jobs:
                               print(np.unique(x[:],return_counts=True),file=out)
                       f.visititems(describe)
               except Exception as e: print(blob,repr(e))
-          try:
-              with net.urlopen(net.Request('https://data.mendeley.com/public-files/datasets/4xk5w69yr5/files/86bf02bf-0e2a-4ec0-a58d-79f8a9b66226/file_downloaded',headers={'Range':'bytes=0-199'}),timeout=20) as r:
-                  print('igata',r.status,r.headers.get('Content-Range'),r.read(12))
-          except Exception as e: print(repr(e))
-          PY
       - uses: actions/upload-artifact@v4
         with:
           name: schema

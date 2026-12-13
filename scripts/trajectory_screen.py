@@ -130,7 +130,7 @@ def evaluate(task, animal, session, xy, rates, events, previous):
     return rows
 
 
-def external(task, animal, root):
+def external(task, animal, root, evaluator=evaluate):
     if task == "linear":
         from scripts.replicate_kleinman import read_session, sessions
         jobs = [{"session": p.name, "path": p} for p in sessions(root, animal)]
@@ -159,7 +159,7 @@ def external(task, animal, root):
         if len(events) != n:
             raise ValueError("event selection mismatch")
         print(session, n, "eligible", len(original), "previously analyzed", flush=True)
-        yield from evaluate(task, animal, session, xy, rates, events, set(original))
+        yield from evaluator(task, animal, session, xy, rates, events, set(original))
 
 
 def main():

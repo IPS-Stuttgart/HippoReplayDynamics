@@ -5,6 +5,9 @@ name: Verify independent W-track validation and original spike counts
     - research/replay-switch-validation-20261213
     paths:
     - .github/workflows/independent-results.yml
+    - scripts/independent_*.py
+    - scripts/plot_independent.py
+    - tests/test_independent_*.py
   workflow_dispatch:
     inputs:
       analysis:

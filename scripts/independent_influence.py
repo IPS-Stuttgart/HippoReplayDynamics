@@ -44,7 +44,7 @@ def calculate(inputs, animals):
     frames, manifest = read(inputs, animals)
     records, groups = [], defaultdict(list)
     for (task, animal), frame in frames["scores"].groupby(["task", "animal"], sort=True):
-        count = int(math.ceil(DROP_FRACTION*len(frame)))
+        count = math.ceil(DROP_FRACTION*len(frame))
         for model in MODELS:
             if model == "redraw":
                 continue

@@ -229,7 +229,11 @@ def position(struct):
     if fields[:5] != ["time", "x", "y", "dir", "vel"]:
         raise ValueError(f"Unrecognized position field layout {fields}")
     if data.shape[1] == 9:
-        if fields[5:] != ["x-sm", "y-sm", "dir-sm", "vel-sm"]:
+        # Both exact spellings occur in the public Frank-lab archives. The
+        # authors' position reader uses the same columns 5, 6, 8 for both.
+        smooth_fields = (("x-sm", "y-sm", "dir-sm", "vel-sm"),
+                         ("smooth-x", "smooth-y", "smooth-dir", "smooth-v"))
+        if tuple(fields[5:]) not in smooth_fields:
             raise ValueError(f"Unrecognized smoothed position layout {fields}")
         xy, speed = data[:, 5:7], data[:, 8]
     else:
@@ -243,6 +247,7 @@ def position(struct):
     if not valid.any():
         raise ValueError("No valid tracking samples")
     meta = {"position_columns": "smoothed" if data.shape[1] == 9 else "raw",
+            "position_field_layout": " ".join(fields),
             "position_scale": "already_cm", "tracking_samples": len(time),
             "valid_tracking_samples": int(valid.sum()), "time_start": float(time[0]), "time_end": float(time[-1])}
     if hasattr(q, "cmperpixel"):

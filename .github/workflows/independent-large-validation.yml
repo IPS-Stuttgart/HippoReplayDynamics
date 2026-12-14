@@ -1,4 +1,4 @@
-name: Validate large independent archives with checked parallel transfers
+name: Validate large independent archives with verified parallel transport
 on:
   push:
     branches: [research/replay-switch-validation-20261213]

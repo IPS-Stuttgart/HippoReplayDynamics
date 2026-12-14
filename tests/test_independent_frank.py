@@ -5,13 +5,14 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 from scipy.io import savemat
 
 from scripts.independent_download import PAPER_BLOB
-from scripts.independent_frank import iter_sessions, prepare, verify_sources
+from scripts.independent_frank import iter_sessions, position, prepare, verify_sources
 
 
 def cells(*values):
@@ -30,6 +31,26 @@ def nested_epoch(value):
 
 
 class TestFrankImporter(unittest.TestCase):
+    def test_exact_smoothed_position_field_aliases(self):
+        data = np.array([[0., 11., 21., 0., 9., 10., 20., 0., 3.],
+                         [.02, 12., 22., 0., 9., 11., 21., 0., 4.],
+                         [.04, np.nan, np.nan, 0., 9., 12., 22., 0., 5.]])
+        q = SimpleNamespace(_fieldnames=["data", "fields", "cmperpixel"],
+                            data=data, cmperpixel=np.array([[1.14]]))
+        q.fields = np.array(["time x y dir vel x-sm y-sm dir-sm vel-sm"])
+        original, _ = position(q)
+        q.fields = np.array(["time x y dir vel smooth-x smooth-y smooth-dir smooth-v"])
+        aliases, meta = position(q)
+        for field in ("time", "xy", "speed", "valid"):
+            np.testing.assert_array_equal(original[field], aliases[field])
+        np.testing.assert_array_equal(aliases["xy"], data[:, 5:7])
+        np.testing.assert_array_equal(aliases["speed"], [3., 4., 5.])
+        np.testing.assert_array_equal(aliases["valid"], [True, True, False])
+        self.assertEqual(meta["source_cmperpixel"], 1.14)
+        q.fields = np.array(["time x y dir vel smooth-y smooth-x smooth-dir smooth-v"])
+        with self.assertRaisesRegex(ValueError, "Unrecognized smoothed position layout"):
+            position(q)
+
     def test_matlab_indices_metadata_and_coordinate_units(self):
         # The populated unit is day 2, epoch 2, tetrode 3, cluster 2. Empty
         # cells at every level must not shift any of these identities.

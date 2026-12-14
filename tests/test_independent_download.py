@@ -92,10 +92,9 @@ class TestParallelRanges(unittest.TestCase):
                    lambda r: setattr(r, "data", r.data+b"X")]
         for change in changes:
             with self.subTest(change=change):
-                server = Server(b"abcdef", lambda r, s, a: change(r))
-                with RangeReader("https://example.test/data", 6, workers=1, chunk_size=8, opener=server) as reader:
-                    with self.assertRaises(ValueError):
-                        reader.read()
+                server = Server(b"abcdef", lambda r, s, a, change=change: change(r))
+                with RangeReader("https://example.test/data", 6, workers=1, chunk_size=8, opener=server) as reader, self.assertRaises(ValueError):
+                    reader.read()
 
     def test_truncated_chunk_retries_without_duplicating_bytes(self):
         def truncate_first(response, start, attempt):
@@ -109,9 +108,8 @@ class TestParallelRanges(unittest.TestCase):
         self.assertEqual(server.attempts[0], 2)
         server = Server(b"abcdef", lambda r, s, a: setattr(r, "data", r.data[:-1]))
         with RangeReader("https://example.test/data", 6, workers=1, chunk_size=8,
-                         opener=server, retries=2, retry_wait=lambda _: None) as reader:
-            with self.assertRaises(EOFError):
-                reader.read()
+                         opener=server, retries=2, retry_wait=lambda _: None) as reader, self.assertRaises(EOFError):
+            reader.read()
         self.assertEqual(server.attempts[0], 2)
 
     def test_existing_tar_and_whole_archive_hash_path(self):

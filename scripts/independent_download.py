@@ -11,7 +11,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-PREFIX = {"Conley": "con", "Dudley": "dud", "Corriander": "Cor", "Bond": "bon", "Dave": "dav", "Chapati": "cha"}
+PREFIX = {"Conley": "con", "Dudley": "dud", "Corriander": "Cor", "Bond": "bon", "Dave": "dav", "Chapati": "cha",
+          "Frank": "fra", "Egypt": "egy", "Government": "gov"}
 RECORD = "https://zenodo.org/api/records/5587779"
 PAPER_COMMIT = "f2d2b3cc55968fe7d94d3109621b2772cdbb2c0a"
 PAPER_BLOB = "5df3fa6968d5b65a2bc42fa84cdbbe9828214b8d"

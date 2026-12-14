@@ -8,6 +8,7 @@ import tarfile
 import unittest
 import urllib.error
 import zipfile
+from itertools import pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -55,7 +56,7 @@ class TestShards(unittest.TestCase):
         intervals = [bounds(101, 8, index) for index in range(8)]
         self.assertEqual(intervals[0][0], 0)
         self.assertEqual(intervals[-1][1], 100)
-        self.assertTrue(all(b[0] == a[1]+1 for a, b in zip(intervals, intervals[1:])))
+        self.assertTrue(all(b[0] == a[1]+1 for a, b in pairwise(intervals)))
         self.assertEqual(sum(end-start+1 for start, end in intervals), 101)
         with self.assertRaises(ValueError):
             bounds(101, 8, 8)
@@ -115,12 +116,11 @@ class TestShards(unittest.TestCase):
     def test_bad_shard_identity_and_payload_digest_rejected(self):
         for mutate in [lambda m: m.update(start=1), lambda m: m.update(sha256="0"*64)]:
             with self.subTest(mutate=mutate):
-                def fetch(item, path):
+                def fetch(item, path, mutate=mutate):
                     path.write_bytes(zipped(b"abcdef", 1, 0, mutate))
                     return {}
-                with ShardReader("Government", archive(b"abcdef"), [{}], fetch) as reader:
-                    with self.assertRaises(ValueError):
-                        reader.read(6)
+                with ShardReader("Government", archive(b"abcdef"), [{}], fetch) as reader, self.assertRaises(ValueError):
+                    reader.read(6)
 
     def test_redirect_credentials_not_forwarded_and_zip_digest_checked(self):
         calls = []
@@ -163,7 +163,7 @@ class TestShards(unittest.TestCase):
                 if bad_md5:
                     meta["checksum"] = "md5:"+"0"*32
 
-                def fetch(item, path):
+                def fetch(item, path, meta=meta):
                     path.write_bytes(zipped(data, parts, item["index"], lambda m: m.update(archive_checksum=meta["checksum"])))
                     return {}
 

@@ -1,4 +1,4 @@
-name: Download and verify independent Government data across runners
+name: Complete independent Government data with validated archive shards
 on:
   push:
     branches: [research/replay-switch-validation-20261213]

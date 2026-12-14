@@ -149,7 +149,7 @@ class RangeReader:
         self.close()
 
 
-def extract(animal, out, *, range_workers=0):
+def extract(animal, out, *, range_workers=0, transport_factory=None):
     metadata = json.load(open_url(RECORD))
     file = next(f for f in metadata["files"] if f["key"] == animal+".tar.gz")
     out.mkdir(exist_ok=True, parents=True)
@@ -158,7 +158,10 @@ def extract(animal, out, *, range_workers=0):
     prefix = PREFIX[animal]
     pattern = re.compile(rf"^{prefix}(cellinfo|tetinfo|(?:pos|spikes|task|candripples|ripples)\d+)\.mat$")
     url = f"https://zenodo.org/records/5587779/files/{animal}.tar.gz?download=1"
-    transport = RangeReader(url, int(file["size"]), workers=range_workers) if range_workers else open_url(url)
+    if transport_factory is not None and range_workers:
+        raise ValueError("Choose one archive transport")
+    transport = (transport_factory(url, file) if transport_factory is not None else
+                 RangeReader(url, int(file["size"]), workers=range_workers) if range_workers else open_url(url))
     with transport as stream:
         source = Hashed(stream)
         with tarfile.open(fileobj=source, mode="r|gz", bufsize=2**20) as archive:

@@ -38,6 +38,9 @@ def verify(stored, reproduced, *, include_clock=True):
         if json.loads((reproduced/name).read_text()) != json.loads((stored/name).read_text()):
             raise ValueError(f"Different source fingerprints in {name}")
         print(name, "verified")
+    name = "prediction_influence.json"
+    compare(json.loads((reproduced/name).read_text()), json.loads((stored/name).read_text()))
+    print(name, "verified")
     if include_clock:
         name = "clock_audit.json"
         compare(json.loads((reproduced/name).read_text()), json.loads((stored/name).read_text()))

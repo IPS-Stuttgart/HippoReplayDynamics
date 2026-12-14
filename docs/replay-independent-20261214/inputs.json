@@ -1,0 +1,73 @@
+{
+  "animals_without_scores": [
+    "Chapati",
+    "Conley"
+  ],
+  "declared_animals": [
+    "Bond",
+    "Chapati",
+    "Conley",
+    "Corriander",
+    "Dave",
+    "Dudley",
+    "Egypt",
+    "Frank",
+    "Government"
+  ],
+  "input_sha256": {
+    "validation-Bond/Bond_lags.csv": "dcc11e82569f82828d032d2b0ca025b0be41b84c4b957997b17756c41ba0cadb",
+    "validation-Bond/Bond_orders.csv": "1db82ccbecf33885e1f9cd6340fa89f88e21df5933769ba6d35c27187640efd9",
+    "validation-Bond/Bond_scores.csv": "24ef12bae43d0b15b5a145ba96074eb362432a1c32acb0b68df1236b5c450440",
+    "validation-Corriander/Corriander_lags.csv": "9a00528c6121cc2f184575322044b99d68667ef008f49169a34ba971367d3cae",
+    "validation-Corriander/Corriander_orders.csv": "b56bb4ec316150594ce22e37e7de26cc5bfa479e286817be0947f614dbcc64b0",
+    "validation-Corriander/Corriander_scores.csv": "50600c998c49aaaef84946f1d8527d314178f7488fa1ea5cec045a3ad2388f83",
+    "validation-Dave/Dave_lags.csv": "0b3906baee920429a4e93ec9b3c328c94088c111716e6f57b255b0cbab3a59fc",
+    "validation-Dave/Dave_orders.csv": "4cf707c149d37d03be54707251e20156f5a6485e9c9074c3971b9cfb8dad84cc",
+    "validation-Dave/Dave_scores.csv": "1c0fc1f0a3d476fd50caf985ddbd6509c57049c4d8ab53e2c41b87d70612c069",
+    "validation-Dudley/Dudley_lags.csv": "94658cd06acdb8390d76dc71b22d1a6c621f12af456c419fc633eb479e1c7013",
+    "validation-Dudley/Dudley_orders.csv": "1303c19b09ce49f1e25bc5dc1e2b426e8587ebffd65e9d1553212f5740445ab7",
+    "validation-Dudley/Dudley_scores.csv": "ee6987e3189ff18c4d360a894ab8c4219505f4889cbbc6b77ef7c6df9872c4cd",
+    "validation-Egypt/Egypt_lags.csv": "d0638622df5e3df6c5f7da91aeac199a7a07440f2ad3bbc4f79922a9fc9d79b5",
+    "validation-Egypt/Egypt_orders.csv": "e83a00f69d6c489e14da14ea1019e6ad7385297bb0793f7e4196076b3eea9805",
+    "validation-Egypt/Egypt_scores.csv": "4b722dd97f828943cf82efbffa120e08fdd8bf1b7d28a58521f3c7c801297072",
+    "validation-Frank/Frank_lags.csv": "c9a00145b4288d4a774b82b9dd5bc47f2cc397db510236ae9df4c0249a13fdbf",
+    "validation-Frank/Frank_orders.csv": "ecb83db7fb18d9a18b74077781a221d005a86d749629854dfa68e9df88a84dcc",
+    "validation-Frank/Frank_scores.csv": "ab74fb77b09ba9c0dc585db243e9949709ae75774c351adb38614564580c37a8",
+    "validation-Government/Government_lags.csv": "e484ac9b231acfe17597e539303b50baa8f75c6b8c108da0714e0941963bdb85",
+    "validation-Government/Government_orders.csv": "9be2b3b97e8560906fd739eddd7a69a87974c18370653fc36fe6cda107a10b85",
+    "validation-Government/Government_scores.csv": "93ccd703e54e71d1ac7a793ffc230cbad5c3b79c3f70b8d9f2945fe3612dbd80"
+  },
+  "numerical_sign_tie_atol": 1e-12,
+  "observed_animals": [
+    "Bond",
+    "Corriander",
+    "Dave",
+    "Dudley",
+    "Egypt",
+    "Frank",
+    "Government"
+  ],
+  "primary_contrasts": [
+    [
+      "heading",
+      32
+    ],
+    [
+      "heading",
+      64
+    ],
+    [
+      "walk",
+      32
+    ],
+    [
+      "walk",
+      64
+    ]
+  ],
+  "primary_task": "wtrack",
+  "reversals": 9999,
+  "scored_events": 1872,
+  "scored_sessions": 100,
+  "seed": 20261214
+}

@@ -21,7 +21,7 @@ def draw(root):
                          "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
                          "axes.spines.bottom": False, "axes.labelcolor": "#435e70", "xtick.color": "#435e70", "ytick.color": "#435e70"})
     fig, axes = plt.subplots(2, 2, figsize=(12.4, 8.4))
-    fig.subplots_adjust(left=.085, right=.985, bottom=.105, top=.86, wspace=.26, hspace=.70)
+    fig.subplots_adjust(left=.085, right=.985, bottom=.105, top=.83, wspace=.26, hspace=.70)
     specs = [("heading", "A   Heading decoder", 1000., "Adjusted product × 1,000"),
              ("walk", "B   Random-walk displacement", 1., "Adjusted product (cm²)"),
              ("trend", "C   Independent position estimates", 1000., "Adjusted product × 1,000")]

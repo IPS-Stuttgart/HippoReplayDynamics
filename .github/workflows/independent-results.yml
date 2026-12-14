@@ -1,0 +1,93 @@
+name: Verify independent W-track validation and original spike counts
+'on':
+  push:
+    branches:
+    - research/replay-switch-validation-20261213
+    paths:
+    - .github/workflows/independent-results.yml
+  workflow_dispatch:
+    inputs:
+      analysis:
+        type: string
+        description: Complete independent-cohort scoring run
+        default: '49217556233'
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - run: python -m pip install -q -e '.[dev]'
+    - run: python -m pytest -q tests/test_independent_*.py
+    - run: python -m ruff check scripts/independent_{direction,frank,run,wait,download,summary,coverage,clock_audit,shards,verify,bundle,influence}.py scripts/plot_independent.py tests/test_independent_*.py
+    - uses: actions/download-artifact@v7
+      with:
+        run-id: ${{ inputs.analysis || '49217556233' }}
+        github-token: ${{ github.token }}
+        pattern: prepared-*
+        path: inputs
+        merge-multiple: false
+    - uses: actions/download-artifact@v7
+      with:
+        run-id: ${{ inputs.analysis || '49217556233' }}
+        github-token: ${{ github.token }}
+        pattern: validation-*
+        path: inputs
+        merge-multiple: false
+    - name: Verify the permanent processed-input bundle
+      run: |
+        python -m scripts.independent_bundle verify --inputs inputs --bundle docs/replay-independent-20261214
+        python -m scripts.independent_bundle unpack --bundle docs/replay-independent-20261214 --out restored
+        python -m scripts.independent_bundle verify --inputs restored --bundle docs/replay-independent-20261214
+    - uses: actions/download-artifact@v7
+      with:
+        run-id: '49209615852'
+        github-token: ${{ github.token }}
+        name: archive-Dudley
+        path: raw/archive-Dudley
+    - uses: actions/download-artifact@v7
+      with:
+        run-id: '49209615852'
+        github-token: ${{ github.token }}
+        name: archive-Dave
+        path: raw/archive-Dave
+    - uses: actions/download-artifact@v7
+      with:
+        run-id: '49209615852'
+        github-token: ${{ github.token }}
+        name: archive-paper
+        path: catalog
+    - name: Audit the entire cohort and reproduce all summaries
+      run: 'python -m scripts.independent_coverage --inputs inputs --out summary --animals Conley Dudley Corriander Bond Dave Chapati Frank Egypt Government --prepared-required
+
+        python -m scripts.independent_summary --inputs inputs --out summary --animals Conley Dudley Corriander Bond Dave Chapati Frank Egypt Government
+
+        python -m scripts.independent_influence --inputs inputs --out summary/prediction_influence.json --animals Conley Dudley Corriander Bond Dave Chapati Frank Egypt Government
+
+        python -m scripts.independent_clock_audit --raw-root raw --prepared-root inputs --ripple-csv catalog/replay_info_80.csv --out summary/clock_audit.json
+
+        python -m scripts.plot_independent summary
+
+        git rev-parse HEAD > summary/summary_commit.txt
+
+        python -m pip freeze > summary/environment.txt'
+    - name: Check committed results
+      if: github.event_name == 'push'
+      run: python -m scripts.independent_verify docs/replay-independent-20261214 summary
+    - uses: actions/upload-artifact@v4
+      with:
+        name: verified-independent-results
+        path: summary
+        retention-days: 90

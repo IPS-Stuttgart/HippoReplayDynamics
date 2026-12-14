@@ -1,0 +1,10 @@
+animal,scored,published_sessions,published_events,duration_eligible_events,prepared_sessions,prepared_events,scored_events,excluded_duration_eligible_events,total_spikes,nonempty_events,exclusion_reasons,archive_checksum,archive_bytes,extracted_files_verified,sessions_prepared,sessions_no_long_ripples,sessions_insufficient_long_ripples,sessions_insufficient_running_or_units,sessions_excluded_task,units_min,units_max,states_min,states_max,run_seconds_min,run_seconds_max,tracking_samples,valid_tracking_samples
+Bond,True,24,5579,799,22,717,717,82,3956,548,insufficient_running_or_units=2,md5:546b68202e4df0289b39178351aa4aab,5171285930,26,22,0,0,2,0,6,22,160,201,294.2575,487.0157,666578,666578
+Chapati,False,4,647,71,0,0,0,71,0,0,insufficient_running_or_units=4,md5:00f9747e5433b213edee9e94388eedca,6227511587,29,0,0,0,4,0,,,,,,,107855,107855
+Conley,False,15,2302,5,0,0,0,5,0,0,no_long_ripples=10; insufficient_long_ripples=5,md5:970a38c20cc9e688c6a2da2ae2f4b52c,2406789614,20,0,10,5,0,0,,,,,,,412026,411821
+Corriander,True,10,2274,164,9,164,164,0,1058,155,no_long_ripples=1,md5:d331f909d3a87c25098cca60ed3e83ba,3689725678,29,9,1,0,0,0,6,13,162,238,260.8573,369.4657,255977,255967
+Dave,True,15,1432,180,15,180,180,0,958,168,,md5:594731baf84cf4d3b2536dda33e824c8,5567256338,25,15,0,0,0,0,10,23,121,186,299.1755,547.7073,383751,383751
+Dudley,True,2,378,22,1,21,21,1,73,14,insufficient_long_ripples=1,md5:7112baeecce1e982187b60389805c57a,3162384746,20,1,0,1,0,0,8,8,154,154,406.6116,406.6116,78992,78973
+Egypt,True,19,2682,196,6,79,79,117,320,67,insufficient_running_or_units=13,md5:14926653f72c857cd2b5481bcee80a8d,12056729817,37,6,0,0,13,0,5,8,202,278,478.9975,532.7084,521008,521008
+Frank,True,27,5751,357,23,300,300,57,703,211,insufficient_running_or_units=4,md5:406aa97372ac34111e79f5b02efef228,8113991768,37,23,0,0,4,0,5,11,144,193,207.9052,394.7244,745750,745750
+Government,True,24,3106,411,24,411,411,0,1452,351,,md5:486bfe5039e6d5a2c362a5812d9d5004,22737456793,41,24,0,0,0,0,8,16,222,312,489.7562,624.7341,656423,656419

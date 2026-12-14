@@ -1,0 +1,1167 @@
+{
+  "animals": {
+    "Bond": {
+      "archive_checksum": "md5:546b68202e4df0289b39178351aa4aab",
+      "archive_compressed_bytes": 5171285930,
+      "archive_member_count": 1804,
+      "extracted_file_count": 26,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [
+        {
+          "bytes": 371653,
+          "path": "Bond/bonripplescons03.mat"
+        },
+        {
+          "bytes": 306463,
+          "path": "Bond/bonripplescons04.mat"
+        }
+      ],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 8
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 16
+        }
+      ],
+      "published_catalog_epochs": 24,
+      "published_catalog_events": 5579,
+      "raw_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 34
+        },
+        {
+          "environment": "TrackA",
+          "epochs": 8
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 16
+        }
+      ],
+      "source_manifest_bytes": 148051,
+      "source_manifest_sha256": "bc2da38a223a96d067b6a23492665d9479fd19b8afcfe34575f3e7ff542861b6",
+      "task_epoch_count": 58,
+      "task_files": {
+        "bontask03.mat": {
+          "bytes": 532135,
+          "sha256": "a41279a1e63d358746c7248bab3b075a595d68cbef15f6fdc9c0d7aa75185980"
+        },
+        "bontask04.mat": {
+          "bytes": 548425,
+          "sha256": "7ba08ad43d9602b9b7a5254d97830c174e01bbafe5d41478966466bbd1ef61c6"
+        },
+        "bontask05.mat": {
+          "bytes": 527401,
+          "sha256": "330a57d3f7baa251d6e605ada3a628c4a92315f957e566afa6e827f419773b94"
+        },
+        "bontask06.mat": {
+          "bytes": 540150,
+          "sha256": "32d4040b2d3b5f7251d1bbd70c533919a4a304138295e676abed7f81350b17c3"
+        },
+        "bontask07.mat": {
+          "bytes": 527358,
+          "sha256": "33acc10b0b6cd116164a474b0a839d5e5d9f4b066f252e34426a547fca636b9f"
+        },
+        "bontask08.mat": {
+          "bytes": 528666,
+          "sha256": "50a92c18460f2bc94ad69e29f35ba1bc0d9cee208940c87a8f0eabf404b86c19"
+        },
+        "bontask09.mat": {
+          "bytes": 532312,
+          "sha256": "b71476f963f288609fcc1f55612d1536acf07dadcc2bcbd3bf4f68869edae58c"
+        },
+        "bontask10.mat": {
+          "bytes": 530520,
+          "sha256": "975c1ed40fd2996eeaa61f940020d30189f52ad2b680ca303cc78651e0e29f18"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 8,
+          "type": "run"
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 16,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 32,
+          "type": "sleep"
+        },
+        {
+          "environment": null,
+          "epochs": 2,
+          "type": null
+        }
+      ],
+      "zenodo_file_metadata_sha256": "fe4f29476dc37ef0824e242479050197b5aed3bff03332379d89708d9cb69f56"
+    },
+    "Chapati": {
+      "archive_checksum": "md5:00f9747e5433b213edee9e94388eedca",
+      "archive_compressed_bytes": 6227511587,
+      "archive_member_count": 1010,
+      "extracted_file_count": 29,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "WTrackA",
+          "epochs": 4
+        }
+      ],
+      "published_catalog_epochs": 4,
+      "published_catalog_events": 647,
+      "raw_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 34
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 22
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 3
+        }
+      ],
+      "source_manifest_bytes": 87866,
+      "source_manifest_sha256": "40649ee34cf77ee13b9965e820ca9dfeb138e33fd4b7c0cccae4fe5bc9ae2c76",
+      "task_epoch_count": 59,
+      "task_files": {
+        "chatask01.mat": {
+          "bytes": 106943,
+          "sha256": "ed1f6a379df49820de6d089570fdd942dbb0d39267f36bc9a0cb366ad7653c2c"
+        },
+        "chatask02.mat": {
+          "bytes": 100433,
+          "sha256": "45bbb7423a0d67cb58c20b13455304fe0145cf4262682bbb6665b1d841cc9213"
+        },
+        "chatask03.mat": {
+          "bytes": 113777,
+          "sha256": "979682e16b6177fe29787244de6eb905f0c6679c818a1321ca8774c234859da3"
+        },
+        "chatask04.mat": {
+          "bytes": 116328,
+          "sha256": "900f3ca5cd31f5e19badbb146ad943feece9bad0fb06349ef767e18414638558"
+        },
+        "chatask05.mat": {
+          "bytes": 116139,
+          "sha256": "aa4e4682ebd4c6f1fd2da19a66ca58b6ca773cbc2808ce2a26683f60bf0d423d"
+        },
+        "chatask06.mat": {
+          "bytes": 179610,
+          "sha256": "82aea54c58e81f976f29a6a48c3e3b2ae1909e2d99183a2bef8f15d992f5a5b1"
+        },
+        "chatask07.mat": {
+          "bytes": 121853,
+          "sha256": "530deaca084b53a1fd9e5c70c8091d86b75277a0eecef01ff8b3928dd17463e6"
+        },
+        "chatask08.mat": {
+          "bytes": 171193,
+          "sha256": "e117edc070989ba1cd8e148d7f1227bc05a8aed8c974dbb4ad5bfc3ee1b9d662"
+        },
+        "chatask09.mat": {
+          "bytes": 175976,
+          "sha256": "a4a78a131ccd2a3c96d58b1a1d5f8d62ab9f2de15640ce93da066c1bcf54908d"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "WTrackA",
+          "epochs": 22,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 3,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 34,
+          "type": "sleep"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "79a20ae117fcbd06d33786acdd1de00d3cb8afc4bc5f8378212d9b77b369e9f9"
+    },
+    "Conley": {
+      "archive_checksum": "md5:970a38c20cc9e688c6a2da2ae2f4b52c",
+      "archive_compressed_bytes": 2406789614,
+      "archive_member_count": 1252,
+      "extracted_file_count": 20,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 9
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 6
+        }
+      ],
+      "published_catalog_epochs": 15,
+      "published_catalog_events": 2302,
+      "raw_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 21
+        },
+        {
+          "environment": "TrackA",
+          "epochs": 9
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 6
+        }
+      ],
+      "source_manifest_bytes": 105428,
+      "source_manifest_sha256": "4eb318206543ef4feb84c7edfb8f80cb7b6b46de9006c9de1c09eee32d78c3ea",
+      "task_epoch_count": 36,
+      "task_files": {
+        "contask01.mat": {
+          "bytes": 330504,
+          "sha256": "3c76319ee7edbdb051282d8347f1550483ed7d96cbba6f9fb261aa420d79ff9d"
+        },
+        "contask02.mat": {
+          "bytes": 344203,
+          "sha256": "cfb2b81e73b1b413b75ead0b9ce31c6a2258741b1c1e00c2bcbd4f9779081b16"
+        },
+        "contask03.mat": {
+          "bytes": 336285,
+          "sha256": "9f754411f3ebdab0e70f9989e9286a411deee104fa700bb57113bfa43ae594ba"
+        },
+        "contask04.mat": {
+          "bytes": 531292,
+          "sha256": "70687bad4e5e1df49c820195c9108e128b229fcdf9f7ec79adb48cfd26f005aa"
+        },
+        "contask05.mat": {
+          "bytes": 529806,
+          "sha256": "9cec37e98dde19825caae0ff3c303b3e7da5ec105b7d50efab3fe50922be9f2e"
+        },
+        "contask06.mat": {
+          "bytes": 517377,
+          "sha256": "fa771a98e3901392181bb92bf65ca7416e0cdb7a6e10410ac18e2bd31ac9aa70"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 9,
+          "type": "run"
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 6,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 21,
+          "type": "sleep"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "fe6fa8ac5e1b132b241e72d950b9fe6598274d679b01e39f2ae0d0f837c17257"
+    },
+    "Corriander": {
+      "archive_checksum": "md5:d331f909d3a87c25098cca60ed3e83ba",
+      "archive_compressed_bytes": 3689725678,
+      "archive_member_count": 1273,
+      "extracted_file_count": 29,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 9
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 1
+        }
+      ],
+      "published_catalog_epochs": 10,
+      "published_catalog_events": 2274,
+      "raw_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 33
+        },
+        {
+          "environment": "TrackA",
+          "epochs": 12
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 12
+        }
+      ],
+      "source_manifest_bytes": 113727,
+      "source_manifest_sha256": "659c36395cd3cadd71a65f9f1b243c7ac065bab35a35096953bf033e10fe9447",
+      "task_epoch_count": 57,
+      "task_files": {
+        "Cortask01.mat": {
+          "bytes": 83909,
+          "sha256": "fd247db9c6fe46987bdc539b385f6c1d32096e4ecef0a25d023a709990e1e640"
+        },
+        "Cortask02.mat": {
+          "bytes": 114694,
+          "sha256": "7c3fb8ebdaa34ddeeedb87a122a675028db2d8aa01dc7298c0e65118be172ee4"
+        },
+        "Cortask03.mat": {
+          "bytes": 120768,
+          "sha256": "6467e044f8ffae514f915c020e3f8b273fa4abe986a2e1c5ddb09b64bc26d501"
+        },
+        "Cortask04.mat": {
+          "bytes": 176061,
+          "sha256": "3b497d02776b7011073b8c4ab6958b778090ac6a1aeee05d3ebafde7b64bdd34"
+        },
+        "Cortask05.mat": {
+          "bytes": 165689,
+          "sha256": "775fca63d3f39c56be27e60458d7040b1e8c6efcc164035eca2ff231445b6be2"
+        },
+        "Cortask06.mat": {
+          "bytes": 172184,
+          "sha256": "3284fda47ee7570d3a05490e80ee4f94aadb1bdd1b2c091f069b3f3d29e8b7fa"
+        },
+        "Cortask07.mat": {
+          "bytes": 134962,
+          "sha256": "fdaa159a345817e13f8097e1263c88c1b6410a89cf052da0d1d016e82da90363"
+        },
+        "Cortask08.mat": {
+          "bytes": 175811,
+          "sha256": "332eb16b76195d44f7b7695d714e521e66efe2221d4279ef483ec7a44492fdad"
+        },
+        "Cortask09.mat": {
+          "bytes": 173453,
+          "sha256": "ae86f677894358cdc1b24c2487184fb90310502e9b2b79d4834c24fa82ea913f"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 12,
+          "type": "run"
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 12,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 33,
+          "type": "sleep"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "41671652826e3c633a4a8874183abea2bbc5656ae18d97a3fb0d7358b6bd21fa"
+    },
+    "Dave": {
+      "archive_checksum": "md5:594731baf84cf4d3b2536dda33e824c8",
+      "archive_compressed_bytes": 5567256338,
+      "archive_member_count": 932,
+      "extracted_file_count": 25,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "WTrackA",
+          "epochs": 13
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 2
+        }
+      ],
+      "published_catalog_epochs": 15,
+      "published_catalog_events": 1432,
+      "raw_environment_counts": [
+        {
+          "environment": "LinearA",
+          "epochs": 3
+        },
+        {
+          "environment": null,
+          "epochs": 28
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 16
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 3
+        }
+      ],
+      "source_manifest_bytes": 78211,
+      "source_manifest_sha256": "2aa537b88a5ad2758392427706f45586876648cb1e9694ee7d3a95788bc8dc2a",
+      "task_epoch_count": 50,
+      "task_files": {
+        "davtask01.mat": {
+          "bytes": 29794,
+          "sha256": "158e366c06535ccbf4f30be723e6ef263a70b9f7df93fcd571f46a06a278c500"
+        },
+        "davtask02.mat": {
+          "bytes": 175651,
+          "sha256": "3d4dafe017c714ab997cf8810f0899c2df15fa720062bc29589001488e707656"
+        },
+        "davtask03.mat": {
+          "bytes": 180184,
+          "sha256": "f6ac7c2c959eb6f79e82f01c917a558709d78056cfc35e9e292a30d1b2b2c1bc"
+        },
+        "davtask04.mat": {
+          "bytes": 169338,
+          "sha256": "5bae0df2a5bbd5608b8a6f28cfe28c26f4c9d7c0d9b495d8721625ec3127867b"
+        },
+        "davtask05.mat": {
+          "bytes": 113342,
+          "sha256": "0c75bbbcb20c3dd3642bfe75212ecfb3162342f81ed62905c4bf301e11da824a"
+        },
+        "davtask06.mat": {
+          "bytes": 176098,
+          "sha256": "f92af78d937014fce9c78590ab33b70001579a02dca78dc9a5bdb4b8f3ea61ee"
+        },
+        "davtask07.mat": {
+          "bytes": 252832,
+          "sha256": "dd1b3bc6a353de32cf6557b9a04ffe2b730dc6c89ce762dee78e0f0dd6a8d327"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "LinearA",
+          "epochs": 3,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 16,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 3,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 24,
+          "type": "sleep"
+        },
+        {
+          "environment": null,
+          "epochs": 4,
+          "type": null
+        }
+      ],
+      "zenodo_file_metadata_sha256": "276e775ba8cdf2f170da998bb28969615b52ac9dc355bb53c4e8054444c91560"
+    },
+    "Dudley": {
+      "archive_checksum": "md5:7112baeecce1e982187b60389805c57a",
+      "archive_compressed_bytes": 3162384746,
+      "archive_member_count": 1067,
+      "extracted_file_count": 20,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 2
+        }
+      ],
+      "published_catalog_epochs": 2,
+      "published_catalog_events": 378,
+      "raw_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 19
+        },
+        {
+          "environment": "TrackA",
+          "epochs": 11
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 1
+        }
+      ],
+      "source_manifest_bytes": 90402,
+      "source_manifest_sha256": "e35a24a8363a376a054688b91c9eb7237178214f2d8d8c4b10b03fad64544a57",
+      "task_epoch_count": 31,
+      "task_files": {
+        "dudtask01.mat": {
+          "bytes": 483691,
+          "sha256": "39303c88ac7fc850590129e238af0b39a77bb1740c18eee3b36d27834eb56e68"
+        },
+        "dudtask02.mat": {
+          "bytes": 432048,
+          "sha256": "d7414d7fecdd6243117ebb10ce877287ed5291760d9d6b90a8a2d77d85536afd"
+        },
+        "dudtask03.mat": {
+          "bytes": 532289,
+          "sha256": "a1ab8486f923c436df3019d7e6569018e99b46ea3f9be90c2e75ab5d3a903873"
+        },
+        "dudtask04.mat": {
+          "bytes": 478141,
+          "sha256": "aeac948bcfa83fe98c233795647078b0ed2eefbfe35336a51cbe6e6e9707bb54"
+        },
+        "dudtask05.mat": {
+          "bytes": 285702,
+          "sha256": "fd11785d6f7f8bf84450ed3d97ad0bb6e69ee4ecee3577c020e7eefd6a626112"
+        },
+        "dudtask06.mat": {
+          "bytes": 383275,
+          "sha256": "ad412547fad307a9b7c9b9c0407fd9b113fdd795b5594e9b1a2248be31faeb08"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 11,
+          "type": "run"
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 1,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 17,
+          "type": "sleep"
+        },
+        {
+          "environment": null,
+          "epochs": 2,
+          "type": "unknown?"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "2c629b2409c1a4e33f907d80542fbbff53fa0419f4bc8bb7c06c5d19da0b201c"
+    },
+    "Egypt": {
+      "archive_checksum": "md5:14926653f72c857cd2b5481bcee80a8d",
+      "archive_compressed_bytes": 12056729817,
+      "archive_member_count": 2178,
+      "extracted_file_count": 37,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "WTrackA",
+          "epochs": 3
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 16
+        }
+      ],
+      "published_catalog_epochs": 19,
+      "published_catalog_events": 2682,
+      "raw_environment_counts": [
+        {
+          "environment": "LinearA",
+          "epochs": 5
+        },
+        {
+          "environment": null,
+          "epochs": 51
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 10
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 17
+        }
+      ],
+      "source_manifest_bytes": 180927,
+      "source_manifest_sha256": "d7263ff56b17ae2ede330d619a897ec8fb0d1c797462fbdf498eb3c37a30d6ca",
+      "task_epoch_count": 83,
+      "task_files": {
+        "egytask01.mat": {
+          "bytes": 29796,
+          "sha256": "4ee0cae2f044179fcc660c86e417e41fd6dffe4d5edf3343b827b6de47019633"
+        },
+        "egytask02.mat": {
+          "bytes": 23132,
+          "sha256": "c8c42ac1e92bd81a50695dc844237ad0069fa22970d9918a3e42e5e569ad4e11"
+        },
+        "egytask03.mat": {
+          "bytes": 172163,
+          "sha256": "4c4452216359a620dbf4134b83c0bfc611d36c9970c942471448372104621bb9"
+        },
+        "egytask04.mat": {
+          "bytes": 180021,
+          "sha256": "dff7fd5a4c673d33a2fd00c510aac8f906da5ca93a85c61e4c59e180d159294e"
+        },
+        "egytask05.mat": {
+          "bytes": 181221,
+          "sha256": "5b6dabf470a70a8603cb4288a12b3bf32dca407955ed8b6a124d55fd0dc92cf7"
+        },
+        "egytask06.mat": {
+          "bytes": 174255,
+          "sha256": "b7fd079d6154dfaa8e99e81ee408d5a51ca20d38a1780a66c3d8b1b90755177b"
+        },
+        "egytask07.mat": {
+          "bytes": 169669,
+          "sha256": "b4969356c31c3bd8a7b57e1c956d97cfe4cb441443b58dd3c582446b39038a1a"
+        },
+        "egytask08.mat": {
+          "bytes": 165645,
+          "sha256": "f1e3680674af2ef701c84fc5fdbabab3e4c4c21a2b007cd2912f1d0e661985fa"
+        },
+        "egytask09.mat": {
+          "bytes": 136278,
+          "sha256": "b1a49ea5c38f73744ed980a6b849a6342da0c23e17a1159bb32c0284034f5f6d"
+        },
+        "egytask10.mat": {
+          "bytes": 176026,
+          "sha256": "9765ac66912b7231fdb9e782463f3071ecbaec80c760c6283dd8ea43af7d858c"
+        },
+        "egytask11.mat": {
+          "bytes": 173964,
+          "sha256": "516a4d25cef61ce5b4fa87c5da1d084deaa2098896ceae8e503e39ef2e72d71b"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "LinearA",
+          "epochs": 5,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 10,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 17,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 51,
+          "type": "sleep"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "41bdd3cb3d48c334de958ac75495682b8a41d005d1880daf0fd9c09c835851fc"
+    },
+    "Frank": {
+      "archive_checksum": "md5:406aa97372ac34111e79f5b02efef228",
+      "archive_compressed_bytes": 8113991768,
+      "archive_member_count": 2483,
+      "extracted_file_count": 37,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "TrackA",
+          "epochs": 9
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 18
+        }
+      ],
+      "published_catalog_epochs": 27,
+      "published_catalog_events": 5751,
+      "raw_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 44
+        },
+        {
+          "environment": "TrackA",
+          "epochs": 11
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 22
+        }
+      ],
+      "source_manifest_bytes": 206296,
+      "source_manifest_sha256": "9c495a9cd54ed70ee1f2d0ec3588fa2155fc1f932164e0f04043accce1211153",
+      "task_epoch_count": 77,
+      "task_files": {
+        "fratask02.mat": {
+          "bytes": 542487,
+          "sha256": "71dcac5e0f11a947627c4b7650437c31a7c8c1048e538cb632d026c50689f494"
+        },
+        "fratask03.mat": {
+          "bytes": 547194,
+          "sha256": "3ac1b364776e71a0ae5f052fe097db17406a71d03d6eeef4def6af984e051118"
+        },
+        "fratask04.mat": {
+          "bytes": 479262,
+          "sha256": "60797691f0fb2aea074983ff7b48ca89a46055f43721e95515e5ece35ecbdda1"
+        },
+        "fratask05.mat": {
+          "bytes": 539213,
+          "sha256": "dd8db789d270f2acfaa01d9493db8f83ee68798e780d5a2fe6d01042dad7e816"
+        },
+        "fratask06.mat": {
+          "bytes": 531671,
+          "sha256": "b73b06d07d818a23351b52e455f1f0e81f73848875e08bac646eecd878dace6f"
+        },
+        "fratask07.mat": {
+          "bytes": 538419,
+          "sha256": "234667997e88d88d3f22296eb8e76490d897bb168d6406b4a2ffe3e1332ca524"
+        },
+        "fratask08.mat": {
+          "bytes": 539692,
+          "sha256": "f4ebb6f28f5082f0f84b3f3409cf4f563b0a5c28cf37144404beb90fdf01c7fc"
+        },
+        "fratask09.mat": {
+          "bytes": 524111,
+          "sha256": "9ab8c9343c6fbe6b311bd733f80fe92b1369d1159ee639ce8bbe015575f8d5e0"
+        },
+        "fratask10.mat": {
+          "bytes": 531440,
+          "sha256": "23a9b22dcdc3df4131f3e47bb60cbce06911d48ed6a4a38b84f3dd1445babd58"
+        },
+        "fratask11.mat": {
+          "bytes": 538393,
+          "sha256": "94bb5d7e1c8e5540c8828ae3ca85f072f7c77f591c99c19da16fea19ad822754"
+        },
+        "fratask12.mat": {
+          "bytes": 534990,
+          "sha256": "59f54385e89abb6e7ebb0cee096310b53aab556da29064aeb8b74d3ab0c6bd75"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": null,
+          "epochs": 1,
+          "type": "failed sleep"
+        },
+        {
+          "environment": "TrackA",
+          "epochs": 11,
+          "type": "run"
+        },
+        {
+          "environment": "TrackB",
+          "epochs": 22,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 43,
+          "type": "sleep"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "b21b2dc78cd4a28eb48cc36d17411f70b1b8d0efedb9a3a4d2fe557cda170cee"
+    },
+    "Government": {
+      "archive_checksum": "md5:486bfe5039e6d5a2c362a5812d9d5004",
+      "archive_compressed_bytes": 22737456793,
+      "archive_member_count": 3680,
+      "extracted_file_count": 41,
+      "extracted_interval_filename_matches": [],
+      "inspected": true,
+      "native_interval_filename_matches": [],
+      "open_field_epochs": [
+        {
+          "day": 1,
+          "environment": "OpenFieldA",
+          "epoch": 7,
+          "task_file": "govtask01.mat",
+          "type": "run"
+        },
+        {
+          "day": 2,
+          "environment": "OpenFieldA",
+          "epoch": 8,
+          "task_file": "govtask02.mat",
+          "type": "run"
+        },
+        {
+          "day": 3,
+          "environment": "OpenFieldA",
+          "epoch": 8,
+          "task_file": "govtask03.mat",
+          "type": "run"
+        },
+        {
+          "day": 4,
+          "environment": "OpenFieldA",
+          "epoch": 6,
+          "task_file": "govtask04.mat",
+          "type": "run"
+        },
+        {
+          "day": 4,
+          "environment": "OpenFieldA",
+          "epoch": 8,
+          "task_file": "govtask04.mat",
+          "type": "run"
+        },
+        {
+          "day": 4,
+          "environment": "OpenFieldA",
+          "epoch": 10,
+          "task_file": "govtask04.mat",
+          "type": "run"
+        },
+        {
+          "day": 5,
+          "environment": "OpenFieldA",
+          "epoch": 8,
+          "task_file": "govtask05.mat",
+          "type": "run"
+        },
+        {
+          "day": 5,
+          "environment": "OpenFieldA",
+          "epoch": 10,
+          "task_file": "govtask05.mat",
+          "type": "run"
+        },
+        {
+          "day": 6,
+          "environment": "OpenFieldA",
+          "epoch": 8,
+          "task_file": "govtask06.mat",
+          "type": "run"
+        },
+        {
+          "day": 6,
+          "environment": "OpenFieldA",
+          "epoch": 10,
+          "task_file": "govtask06.mat",
+          "type": "run"
+        },
+        {
+          "day": 6,
+          "environment": "OpenFieldA",
+          "epoch": 12,
+          "task_file": "govtask06.mat",
+          "type": "run"
+        },
+        {
+          "day": 7,
+          "environment": "OpenFieldA",
+          "epoch": 9,
+          "task_file": "govtask07.mat",
+          "type": "run"
+        },
+        {
+          "day": 7,
+          "environment": "OpenFieldA",
+          "epoch": 11,
+          "task_file": "govtask07.mat",
+          "type": "run"
+        },
+        {
+          "day": 7,
+          "environment": "OpenFieldA",
+          "epoch": 13,
+          "task_file": "govtask07.mat",
+          "type": "run"
+        },
+        {
+          "day": 8,
+          "environment": "OpenFieldA",
+          "epoch": 9,
+          "task_file": "govtask08.mat",
+          "type": "run"
+        },
+        {
+          "day": 8,
+          "environment": "OpenFieldA",
+          "epoch": 11,
+          "task_file": "govtask08.mat",
+          "type": "run"
+        },
+        {
+          "day": 8,
+          "environment": "OpenFieldA",
+          "epoch": 13,
+          "task_file": "govtask08.mat",
+          "type": "run"
+        },
+        {
+          "day": 9,
+          "environment": "OpenFieldA",
+          "epoch": 8,
+          "task_file": "govtask09.mat",
+          "type": "run"
+        },
+        {
+          "day": 9,
+          "environment": "OpenFieldA",
+          "epoch": 10,
+          "task_file": "govtask09.mat",
+          "type": "run"
+        },
+        {
+          "day": 9,
+          "environment": "OpenFieldA",
+          "epoch": 12,
+          "task_file": "govtask09.mat",
+          "type": "run"
+        },
+        {
+          "day": 10,
+          "environment": "OpenFieldB",
+          "epoch": 8,
+          "task_file": "govtask10.mat",
+          "type": "run"
+        },
+        {
+          "day": 10,
+          "environment": "OpenFieldB",
+          "epoch": 10,
+          "task_file": "govtask10.mat",
+          "type": "run"
+        },
+        {
+          "day": 10,
+          "environment": "OpenFieldB",
+          "epoch": 12,
+          "task_file": "govtask10.mat",
+          "type": "run"
+        },
+        {
+          "day": 11,
+          "environment": "OpenFieldB",
+          "epoch": 8,
+          "task_file": "govtask11.mat",
+          "type": "run"
+        },
+        {
+          "day": 11,
+          "environment": "OpenFieldB",
+          "epoch": 10,
+          "task_file": "govtask11.mat",
+          "type": "run"
+        },
+        {
+          "day": 11,
+          "environment": "OpenFieldB",
+          "epoch": 12,
+          "task_file": "govtask11.mat",
+          "type": "run"
+        },
+        {
+          "day": 12,
+          "environment": "OpenFieldB",
+          "epoch": 8,
+          "task_file": "govtask12.mat",
+          "type": "run"
+        },
+        {
+          "day": 12,
+          "environment": "OpenFieldB",
+          "epoch": 10,
+          "task_file": "govtask12.mat",
+          "type": "run"
+        },
+        {
+          "day": 12,
+          "environment": "OpenFieldB",
+          "epoch": 12,
+          "task_file": "govtask12.mat",
+          "type": "run"
+        },
+        {
+          "day": 13,
+          "environment": "OpenFieldB",
+          "epoch": 8,
+          "task_file": "govtask13.mat",
+          "type": "run"
+        },
+        {
+          "day": 13,
+          "environment": "OpenFieldB",
+          "epoch": 10,
+          "task_file": "govtask13.mat",
+          "type": "run"
+        },
+        {
+          "day": 13,
+          "environment": "OpenFieldB",
+          "epoch": 12,
+          "task_file": "govtask13.mat",
+          "type": "run"
+        }
+      ],
+      "published_catalog_environment_counts": [
+        {
+          "environment": "WTrackA",
+          "epochs": 16
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 8
+        }
+      ],
+      "published_catalog_epochs": 24,
+      "published_catalog_events": 3106,
+      "raw_environment_counts": [
+        {
+          "environment": "LinearA",
+          "epochs": 10
+        },
+        {
+          "environment": null,
+          "epochs": 91
+        },
+        {
+          "environment": "OpenFieldA",
+          "epochs": 20
+        },
+        {
+          "environment": "OpenFieldB",
+          "epochs": 12
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 19
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 8
+        }
+      ],
+      "source_manifest_bytes": 323486,
+      "source_manifest_sha256": "5f9b1311ec00dfc128ace95a2df6142152d08c24f543af6a9216978a82bacf33",
+      "task_epoch_count": 160,
+      "task_files": {
+        "govtask01.mat": {
+          "bytes": 19995,
+          "sha256": "29d6615e1a58a5365e7235702f6f09b17bb46fb311a3023d1164cfd470002835"
+        },
+        "govtask02.mat": {
+          "bytes": 31923,
+          "sha256": "2fe2ace8e2b70175fe4197bb47b31c38e9f589d4e69e199ff737e5b0dcd5bdf0"
+        },
+        "govtask03.mat": {
+          "bytes": 30925,
+          "sha256": "fdc7c574dc7bd3f37d54956043ed13664ec14be77b2a3da63ae43d20d05098ca"
+        },
+        "govtask04.mat": {
+          "bytes": 20572,
+          "sha256": "2aadb60de7a83216e08402fd18c072f0e02a33127ad0d0b13fdf53f429155662"
+        },
+        "govtask05.mat": {
+          "bytes": 168846,
+          "sha256": "2515fe2905f97d062d2d6da247bd57699777b5173d8d2e438e5f1cd12bd7095f"
+        },
+        "govtask06.mat": {
+          "bytes": 177237,
+          "sha256": "05c3df73d9552e826eabd67d2374f1fbe2bcd37b6ff89b9dc2c9bedbab338b7d"
+        },
+        "govtask07.mat": {
+          "bytes": 175421,
+          "sha256": "33e901d6ae779118f0f180c466f2c8be9ebb6e72f0155db2b0951bdfe41aaa2f"
+        },
+        "govtask08.mat": {
+          "bytes": 185683,
+          "sha256": "e40e5c2e404bcdc4c695679b41e6f92667359183bade376ff3c17ab3d4db59bc"
+        },
+        "govtask09.mat": {
+          "bytes": 178045,
+          "sha256": "485e6d7c56e45350ccfadc405fd30a276d75dce907dc52898bcd2c068b5767c4"
+        },
+        "govtask10.mat": {
+          "bytes": 172061,
+          "sha256": "98c61cc6eec7908b69c6428d673528b512426485d3b8b7408ace5913d710bc62"
+        },
+        "govtask11.mat": {
+          "bytes": 177720,
+          "sha256": "a1d512317d185563b6f027cf37061658aec9033e2599639b9722f7308db53573"
+        },
+        "govtask12.mat": {
+          "bytes": 175245,
+          "sha256": "1869543f8261ba02ae16cc7144ee7bbfac8b40e424bb02987723fb61035e33b5"
+        },
+        "govtask13.mat": {
+          "bytes": 172972,
+          "sha256": "ebf5623a9f3dce6f06456c4461b46335771bffe33431671611c4653d3c6196a4"
+        }
+      },
+      "task_type_environment_counts": [
+        {
+          "environment": "LinearA",
+          "epochs": 10,
+          "type": "run"
+        },
+        {
+          "environment": "OpenFieldA",
+          "epochs": 20,
+          "type": "run"
+        },
+        {
+          "environment": "OpenFieldB",
+          "epochs": 12,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackA",
+          "epochs": 19,
+          "type": "run"
+        },
+        {
+          "environment": "WTrackB",
+          "epochs": 8,
+          "type": "run"
+        },
+        {
+          "environment": null,
+          "epochs": 91,
+          "type": "sleep"
+        }
+      ],
+      "zenodo_file_metadata_sha256": "2e333a00ae6646dc2246987f793a48e1650ba4007cd58d207d1b8e4a4adeed94"
+    }
+  },
+  "description": "Documentary inventory of archived task environments and ripple-related filenames, separate from directional scoring.",
+  "inspected_animals": [
+    "Bond",
+    "Chapati",
+    "Conley",
+    "Corriander",
+    "Dave",
+    "Dudley",
+    "Egypt",
+    "Frank",
+    "Government"
+  ],
+  "native_interval_inventory_note": "Filename inspection of complete source manifests. Bond ripplescons contents were not extracted or scored. No new ripple detector or event catalog was generated for this inventory.",
+  "not_inspected_animals": [],
+  "open_field_epoch_count_inspected": 32,
+  "published_catalog_rows_for_declared_animals": 24151,
+  "published_catalog_scope": "The validation uses all decoded categories in the published W-track ripple catalog for the nine declared sorted-cell animals, followed by the frozen duration, cell and within-epoch control criteria. Open-field task structures are inventoried here but contribute no event rows to this validation.",
+  "scope_note": "Task counts cover all nonempty archived task structures. Published-catalog counts cover the frozen paper CSV. A missing ripple-related filename does not establish that no LFP or open-field recording exists.",
+  "source_paper_catalog_sha256": "2bf249d9a9602dc032ce934cb07c59770a6b45f221e54a84176bd1793c1735a0",
+  "source_paper_catalog_url": "https://github.com/Eden-Kramer-Lab/replay_trajectory_paper/blob/f2d2b3cc55968fe7d94d3109621b2772cdbb2c0a/Processed-Data/replay_info_80.csv",
+  "source_paper_commit": "f2d2b3cc55968fe7d94d3109621b2772cdbb2c0a"
+}

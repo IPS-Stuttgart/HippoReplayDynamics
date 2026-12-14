@@ -210,6 +210,6 @@ if __name__ == "__main__":
     p.add_argument("animal",choices=[*PREFIX,"paper"])
     p.add_argument("--out",type=Path,default=Path("data"))
     p.add_argument("--range-workers",type=int,default=0,choices=range(9),
-                   help="Opt into checked parallel HTTP ranges (4 recommended); 0 keeps one stream")
+                   help="Opt into checked parallel HTTP ranges; 0 keeps one stream")
     a = p.parse_args()
     paper(a.out) if a.animal == "paper" else extract(a.animal,a.out,range_workers=a.range_workers)

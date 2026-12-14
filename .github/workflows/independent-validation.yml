@@ -1,0 +1,76 @@
+name: Validate direction in independent Frank-lab rats
+on:
+  push:
+    branches: [research/replay-switch-validation-20261213]
+    paths: [.github/workflows/independent-validation.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {animal: Conley, data_run: "49209615852"}
+          - {animal: Dudley, data_run: "49209615852"}
+          - {animal: Corriander, data_run: "49209615852"}
+          - {animal: Bond, data_run: "49209615852"}
+          - {animal: Dave, data_run: "49209615852"}
+          - {animal: Chapati, data_run: "49209615852"}
+          - {animal: Frank, data_run: "49209814745"}
+          - {animal: Egypt, data_run: "49209814745"}
+          - {animal: Government, data_run: "49209814745"}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy scipy pandas pytest ruff h5py
+      - run: python -m pytest -q tests/test_independent_direction.py tests/test_independent_frank.py
+      - run: python -m ruff check scripts/independent_{direction,frank,run,wait,download}.py tests/test_independent_{direction,frank}.py
+      - name: Wait for verified source archive
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.independent_wait ${{ matrix.data_run }} archive-${{ matrix.animal }}
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ matrix.data_run }}
+          github-token: ${{ github.token }}
+          name: archive-${{ matrix.animal }}
+          path: raw
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: "49209615852"
+          github-token: ${{ github.token }}
+          name: archive-paper
+          path: catalog
+      - name: Prepare running maps and all eligible long ripples
+        run: python -m scripts.independent_frank --root raw --animal ${{ matrix.animal }} --ripple-csv catalog/replay_info_80.csv --out prepared --require-manifest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prepared-${{ matrix.animal }}
+          path: prepared
+          retention-days: 60
+      - name: Apply frozen direction and prediction tests
+        run: python -m scripts.independent_run --prepared prepared --animal ${{ matrix.animal }} --out validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-${{ matrix.animal }}
+          path: validation
+          retention-days: 60
+          if-no-files-found: error

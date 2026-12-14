@@ -68,6 +68,26 @@ class TestIndependentSummary(unittest.TestCase):
         self.assertEqual(target.events, 4)
         self.assertEqual(target.positive_gain, 2)
 
+    def test_rounding_cannot_create_orientation_evidence(self):
+        lags, orders, _ = examples()
+        animal, summary = lag_tables(lags, orders, "wtrack", draws=127)
+        # Separately serialized mean products can differ by one rounding step
+        # from the products used to reconstruct the exact same orientation.
+        lags[["dot", "adjusted"]] += 1e-15
+        perturbed_animal, perturbed_summary = lag_tables(lags, orders, "wtrack", draws=127)
+        np.testing.assert_array_equal(animal.orientation_p_one_sided, perturbed_animal.orientation_p_one_sided)
+        np.testing.assert_array_equal(summary.orientation_p_one_sided, perturbed_summary.orientation_p_one_sided)
+        # No information must give p=1 even if the observed residual is tiny
+        # and positive while every reconstructed null product is exactly zero.
+        orders[list(TERMS)] = 0.
+        orders[[f"other{lag}" for lag in LAGS]] = 0.
+        lags["dot"] = 1e-16
+        lags["other"] = 0.
+        lags["adjusted"] = 1e-16
+        animal, summary = lag_tables(lags, orders, "wtrack", draws=127)
+        self.assertTrue(animal.loc[animal.lag_ms > 0, "orientation_p_one_sided"].eq(1.).all())
+        self.assertTrue(summary.loc[summary.lag_ms > 0, "orientation_p_one_sided"].eq(1.).all())
+
     def test_input_triplets_and_missing_animals_are_explicit(self):
         lags, orders, scores = examples()
         with tempfile.TemporaryDirectory() as tmp:

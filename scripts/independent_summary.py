@@ -30,6 +30,7 @@ REFERENCE = tuple(f"other{lag}" for lag in LAGS)
 REVERSALS = 9999
 SEED = 20261214
 TIE = 1e-12
+TAIL_RTOL = 1e-10
 
 
 def require(condition, message):
@@ -56,6 +57,20 @@ def sign_test(values):
     n = positive+negative
     return {"positive": positive, "negative": negative, "ties": len(x)-n,
             "animal_sign_p_two_sided": binomtest(positive, n).pvalue if n else np.nan}
+
+
+def orientation_tail(null, observed):
+    """Include numerical ties conservatively in the upper randomization tail.
+
+    Raw products and null products are reconstructed from separately rounded
+    CSV columns. Without this guard, a zero-information animal can acquire a
+    small p value solely through parser or summation roundoff.
+    """
+    null = np.asarray(null, dtype=float)
+    require(null.ndim == 1 and len(null) and np.isfinite(null).all() and np.isfinite(observed),
+            "invalid orientation tail inputs")
+    exceed = (null >= observed) | np.isclose(null, observed, rtol=TAIL_RTOL, atol=TIE)
+    return (1+np.count_nonzero(exceed))/(1+len(null))
 
 
 def validate(lags, orders, scores, animals=None):
@@ -126,7 +141,8 @@ def read(inputs, animals=None):
     metadata = {"input_sha256": hashes, "declared_animals": sorted(animals) if animals is not None else None,
                 "observed_animals": observed, "animals_without_scores": sorted(set(animals or [])-set(observed)),
                 "scored_events": len(frames["scores"]), "scored_sessions": len(frames["scores"][SESSION].drop_duplicates()),
-                "seed": SEED, "reversals": REVERSALS, "numerical_sign_tie_atol": TIE}
+                "seed": SEED, "reversals": REVERSALS, "numerical_sign_tie_atol": TIE,
+                "orientation_tail_tie_atol": TIE, "orientation_tail_tie_rtol": TAIL_RTOL}
     return frames, metadata
 
 
@@ -192,7 +208,7 @@ def lag_tables(lags, orders, primary_task, draws=REVERSALS):
         if row.lag_ms:
             col = DECODERS.index(row.decoder)
             null = animal_nulls[row.task, row.animal][:, col, row.lag_ms//32-1]
-            animals.loc[i, "orientation_p_one_sided"] = (1+(null >= row.raw).sum())/(1+draws)
+            animals.loc[i, "orientation_p_one_sided"] = orientation_tail(null, row.raw)
     rows = []
     for (task, decoder, lag), g in animals.groupby(["task", "decoder", "lag_ms"]):
         y = g.adjusted.dropna()
@@ -208,7 +224,7 @@ def lag_tables(lags, orders, primary_task, draws=REVERSALS):
                "signal_fraction": g.signal_fraction.mean(), "occupied_fraction": g.occupied_fraction.mean(), **sign_test(y)}
         if lag:
             null = np.mean(task_nulls[task], axis=0)[:, DECODERS.index(decoder), lag//32-1]
-            row.update(orientation_p_one_sided=(1+(null >= row["raw"]).sum())/(1+draws), orientation_null_95pct=np.quantile(null, .95))
+            row.update(orientation_p_one_sided=orientation_tail(null, row["raw"]), orientation_null_95pct=np.quantile(null, .95))
         else:
             row.update(orientation_p_one_sided=np.nan, orientation_null_95pct=np.nan)
         rows.append(row)

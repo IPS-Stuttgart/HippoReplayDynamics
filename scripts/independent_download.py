@@ -59,7 +59,7 @@ def extract(animal, out):
                 if entry.isfile() and len(p.parts) == 2 and pattern.fullmatch(p.name):
                     payload = archive.extractfile(entry).read()
                     if len(payload) != entry.size:
-                        raise IOError("truncated member")
+                        raise OSError("truncated member")
                     (out/p.name).write_bytes(payload)
                     records.append({"path":p.name,"bytes":len(payload),"sha256":hashlib.sha256(payload).hexdigest()})
                     print(p.name, len(payload), "downloaded MB", round(source.total/1e6), flush=True)

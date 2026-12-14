@@ -1,4 +1,4 @@
-name: Validate direction in independent Frank-lab rats
+name: Validate direction in independent Frank-lab rats with checked import order
 on:
   push:
     branches: [research/replay-switch-validation-20261213]

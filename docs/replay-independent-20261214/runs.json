@@ -1,14 +1,6 @@
 {
-  "source_data": "https://doi.org/10.7272/Q61N7ZC3",
-  "mirror": "https://zenodo.org/records/5587779",
   "acquisition": [
     {
-      "tag": "data",
-      "id": 49209615852,
-      "status": "completed",
-      "conclusion": "success",
-      "head": "3c5622ed37409bcf2bbf3a4e7bb829868a813591",
-      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49209615852",
       "animals": [
         "Conley",
         "Dudley",
@@ -17,54 +9,79 @@
         "Dave",
         "Chapati"
       ],
-      "required_artifact_jobs": "success"
+      "conclusion": "success",
+      "head": "3c5622ed37409bcf2bbf3a4e7bb829868a813591",
+      "id": 49209615852,
+      "required_artifact_jobs": "success",
+      "status": "completed",
+      "tag": "data",
+      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49209615852"
     },
     {
-      "tag": "extra",
-      "id": 49209814745,
-      "status": "completed",
-      "conclusion": "cancelled",
-      "head": "0db38753d225941b898440aa527df3a7a7093e04",
-      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49209814745",
       "animals": [
         "Frank"
       ],
+      "conclusion": "cancelled",
+      "head": "0db38753d225941b898440aa527df3a7a7093e04",
+      "id": 49209814745,
+      "note": "Frank completed successfully. The two slow source transfers in this run were cancelled and replaced by the verified shard runs.",
       "required_artifact_jobs": "success",
-      "note": "Frank completed successfully. The two slow source transfers in this run were cancelled and replaced by the verified shard runs."
+      "status": "completed",
+      "tag": "extra",
+      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49209814745"
     },
     {
-      "tag": "shards",
-      "id": 49215199061,
-      "status": "completed",
-      "conclusion": "success",
-      "head": "cf13163ab836c0cffc5e8f8e95137646d2e131d9",
-      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49215199061",
       "animals": [
         "Government"
       ],
-      "required_artifact_jobs": "success"
+      "conclusion": "success",
+      "head": "cf13163ab836c0cffc5e8f8e95137646d2e131d9",
+      "id": 49215199061,
+      "required_artifact_jobs": "success",
+      "status": "completed",
+      "tag": "shards",
+      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49215199061"
     },
     {
-      "tag": "egypt",
-      "id": 49217141969,
-      "status": "completed",
-      "conclusion": "success",
-      "head": "a96d3269b0e8f56d5264ddf7792a20c58d13ef3c",
-      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49217141969",
       "animals": [
         "Egypt"
       ],
-      "required_artifact_jobs": "success"
+      "conclusion": "success",
+      "head": "a96d3269b0e8f56d5264ddf7792a20c58d13ef3c",
+      "id": 49217141969,
+      "required_artifact_jobs": "success",
+      "status": "completed",
+      "tag": "egypt",
+      "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49217141969"
     }
   ],
   "canonical": {
-    "tag": "canonical",
-    "id": 49217556233,
-    "status": "completed",
     "conclusion": "success",
     "head": "c414f1aa7e023415d7aa22824dd45f39feac2117",
+    "id": 49217556233,
+    "status": "completed",
+    "tag": "canonical",
     "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49217556233"
   },
+  "mirror": "https://zenodo.org/records/5587779",
+  "note": "The canonical run alone provides all prepared and scored inputs. Earlier failed or cancelled jobs are not treated as scientific exclusions.",
   "processed_input_bundle_sha256": "1e43fb83bf6ada4e913db33b0808466d5d39e17a75f540308a88a949dc5875ba",
-  "note": "The canonical run alone provides all prepared and scored inputs. Earlier failed or cancelled jobs are not treated as scientific exclusions."
+  "source_data": "https://doi.org/10.7272/Q61N7ZC3",
+  "verification": {
+    "conclusion": "success",
+    "csv_tables_reproduced": 6,
+    "head": "dc030fd28534cbe48bdeedd8a77af4aed1a1db83",
+    "id": 49221966067,
+    "json_outputs_verified": [
+      "inputs.json",
+      "provenance.json",
+      "prediction_influence.json",
+      "clock_audit.json"
+    ],
+    "processed_input_files_verified": 139,
+    "status": "completed",
+    "subtests_passed": 8,
+    "tests_passed": 29,
+    "url": "https://github.com/IPS-Stuttgart/HippoReplayDynamics/actions/runs/49221966067"
+  }
 }
